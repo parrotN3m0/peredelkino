@@ -1,0 +1,132 @@
+@font-face {
+    font-family: 'Stratos';
+    src: url('fonts/stratos-regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'CoFoKak';
+    src: url('fonts/CoFoKak-Regular-Trial.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ... (Шрифты и база остаются как были) ... */
+:root {
+    --color-black: #000000; --color-white: #ffffff; --color-gray-light: #f5f5f5;
+    --color-gray-border: #dddddd; --color-gray-text: #888888; --color-accent: #f5a623;
+    --font-body: 'Stratos', sans-serif; --font-heading: 'CoFoKak', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-weight: 400; }
+body { font-family: var(--font-body); background-color: var(--color-white); color: var(--color-black); overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+/* Каркас */
+.app-container { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.app-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--color-gray-border); z-index: 1000; flex-shrink: 0; }
+.app-header .logo { font-family: var(--font-heading); font-size: 1.5rem; text-transform: uppercase; }
+
+.tabs { display: flex; width: 100%; border-bottom: 1px solid var(--color-gray-border); z-index: 1000; flex-shrink: 0; }
+.tab-btn { flex: 1; padding: 15px 0; background: none; border: none; font-family: var(--font-heading); font-size: 1.1rem; text-transform: uppercase; cursor: pointer; }
+.tab-btn.active { color: var(--color-accent); }
+.tab-content { display: none; flex: 1; overflow-y: auto; }
+.tab-content.active { display: flex; flex-direction: column; }
+
+/* --- Вкладка КАРТА --- */
+#tab-map { padding: 0; overflow: hidden; }
+.map-container { width: 100%; height: 40vh; flex-shrink: 0; position: relative; z-index: 1; }
+#map { width: 100%; height: 100%; }
+.leaflet-layer { filter: grayscale(100%) contrast(1.1) brightness(0.95); }
+
+/* --- Вкладка ПО ИНТЕРЕСАМ --- */
+#tab-interests { padding: 0; overflow: hidden; }
+.interests-container { padding: 15px; flex-shrink: 0; }
+.interests-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.interest-card { border: 1px solid var(--color-black); padding: 20px; height: 100px; display: flex; flex-direction: column; justify-content: space-between; }
+.interest-card .title { font-family: var(--font-heading); font-size: 1rem; text-transform: uppercase; }
+
+/* --- Общий блок МОЙ МАРШРУТ --- */
+.route-section { background: var(--color-white); padding: 20px 15px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; border-top: 1px solid var(--color-gray-border); }
+.route-title { font-family: var(--font-heading); font-size: 1.5rem; text-align: center; margin-bottom: 20px; text-transform: uppercase; }
+.route-list { display: flex; flex-direction: column; gap: 15px; flex: 1; }
+.route-actions { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+.add-route-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-black); font-size: 1.5rem; cursor: pointer; }
+.submit-route-btn { width: 100%; background: var(--color-black); color: var(--color-white); padding: 15px; border: none; font-family: var(--font-heading); font-size: 1.1rem; text-transform: uppercase; cursor: pointer; }
+
+/* --- Карточки маршрута --- */
+.event-card { display: flex; background: var(--color-gray-light); padding: 10px; justify-content: space-between; position: relative; }
+.event-info { display: flex; flex-direction: column; justify-content: space-between; width: 75%; }
+.event-title { font-family: var(--font-heading); font-size: 1.1rem; text-transform: uppercase; line-height: 1.2; margin-bottom: 5px; }
+.event-time { font-family: var(--font-body); font-size: 0.85rem; font-weight: bold; }
+.event-image { width: 25%; height: 80px; object-fit: cover; }
+.remove-btn { position: absolute; top: 5px; right: 5px; background: rgba(255,255,255,0.8); border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+
+/* --- Вкладка СПИСОК --- */
+#tab-all { padding: 15px; }
+.tags-filters { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; margin-bottom: 10px; border-bottom: 1px solid var(--color-gray-border); }
+.tag-btn { padding: 5px 15px; border: 1px solid var(--color-black); background: none; font-family: var(--font-heading); font-size: 0.9rem; cursor: pointer; white-space: nowrap; text-transform: uppercase; }
+.tag-btn.active { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-white); }
+.all-events-list { display: flex; flex-direction: column; gap: 15px; }
+
+/* --- МОДАЛЬНОЕ ОКНО --- */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+.modal-overlay.active { display: flex; }
+.modal-content { background: var(--color-white); width: 90%; max-width: 400px; max-height: 90vh; display: flex; flex-direction: column; }
+.modal-header { display: flex; justify-content: space-between; padding: 15px; border-bottom: 1px solid var(--color-gray-border); }
+.modal-header-title { font-family: var(--font-heading); font-size: 1.2rem; text-transform: uppercase; }
+.modal-body { padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+
+/* Карточка в модалке (множественный выбор) */
+.modal-card { border: 1px solid var(--color-gray-border); background: var(--color-white); padding: 12px; display: flex; justify-content: space-between; position: relative; transition: all 0.2s; }
+.modal-card.selected { border: 1px solid var(--color-accent); background: #fffcf5; }
+.modal-card-checkbox { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border: 1px solid #ccc; border-radius: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-card.selected .modal-card-checkbox { background: var(--color-accent); border-color: var(--color-accent); }
+.modal-card.selected .modal-card-checkbox::after { content: '✓'; color: white; font-size: 14px; }
+
+.modal-event-info { display: flex; flex-direction: column; width: 65%; }
+.modal-event-title { font-family: var(--font-heading); font-size: 1.1rem; text-transform: uppercase; margin-bottom: 8px; }
+.time-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.time-btn { background: none; border: none; font-family: var(--font-body); font-size: 0.85rem; font-weight: bold; cursor: pointer; color: var(--color-gray-text); }
+.time-btn.selected { color: var(--color-accent); text-decoration: underline; }
+
+.expand-icon { cursor: pointer; transition: transform 0.3s; display: inline-block; font-size: 1.2rem; }
+.expand-icon.active { transform: rotate(180deg); }
+.event-details { display: none; font-size: 0.8rem; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--color-gray-border); width: 100%; }
+.event-details.active { display: block; }
+
+.modal-footer { padding: 15px; border-top: 1px solid var(--color-gray-border); }
+.add-btn { background: var(--color-accent); color: var(--color-white); border: none; padding: 15px; width: 100%; font-family: var(--font-heading); font-size: 1.1rem; cursor: pointer; text-transform: uppercase; }
+.add-btn:disabled { background: #ccc; cursor: not-allowed; }
+/* --- Новые стили для вкладки ПО ИНТЕРЕСАМ --- */
+.interests-container { padding: 15px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px;}
+.interest-group { display: flex; flex-direction: column; gap: 10px; }
+.group-title { font-family: var(--font-body); font-size: 0.9rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;}
+.tags-wrapper { display: flex; flex-wrap: wrap; gap: 8px; }
+.interest-btn { 
+    padding: 8px 12px; border: 1px solid var(--color-gray-border); 
+    background: none; font-family: var(--font-body); font-size: 0.85rem; 
+    cursor: pointer; white-space: nowrap;
+}
+.interest-btn.active { 
+    background: var(--color-accent); 
+    border-color: var(--color-accent); 
+    color: var(--color-white); 
+}
+
+/* --- Стили для конфликтов в маршруте --- */
+.conflict-warning {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: var(--color-black);
+    margin-bottom: -5px;
+    margin-top: 5px;
+    border-bottom: 1px solid var(--color-black);
+    padding-bottom: 5px;
+}
+.conflict-card {
+    border-left: 3px solid #ff4d4d; /* Красная полоска слева, если конфликт */
+}
