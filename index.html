@@ -3,94 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Переделкино</title>
+    <title>Переделкино - Старт</title>
     
-    <!-- Шрифт -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
-
-    <!-- Стили календаря Flatpickr -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Oswald', sans-serif;
-            background-color: #ffffff;
-            color: #000000;
-            overflow: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .screen {
-            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
-            display: none; flex-direction: column; background-color: #fff;
-        }
+        body { font-family: 'Oswald', sans-serif; background-color: #ffffff; color: #000000; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+        
+        .screen { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; display: none; flex-direction: column; align-items: center; background-color: #fff; }
         .screen.active { display: flex; }
 
-        /* --- ЭКРАНЫ 1-3 (Без изменений) --- */
-        #screen1 { justify-content: center; align-items: center; cursor: pointer; }
-        #screen1 h1 { font-size: 3rem; font-weight: 500; margin-bottom: 10px; }
-        #screen1 p { font-size: 1.5rem; }
+        /* Экран 1 */
+        #screen1 { justify-content: center; cursor: pointer; }
+        #screen1:active { opacity: 0.8; }
+        #screen1 h1 { font-size: 3rem; font-weight: 500; letter-spacing: 0.5px; margin-bottom: 10px; text-transform: uppercase; }
+        #screen1 p { font-size: 1.5rem; font-weight: 400; text-transform: uppercase; }
 
-        #screen2 { justify-content: center; align-items: center; padding-bottom: 15vh; padding-left: 20px; padding-right: 20px; }
-        #screen2 h2 { font-size: 1.8rem; margin-bottom: 30px; }
-        .date-input {
-            font-family: 'Oswald', sans-serif; font-size: 1.2rem; padding: 15px;
-            width: 100%; max-width: 300px; text-align: center; border: 1px solid #000;
-            outline: none; text-transform: uppercase; margin-bottom: 20px; background: #fff;
-        }
-        .skip-btn { background: none; border: none; font-family: 'Oswald'; font-size: 1rem; color: #666; text-decoration: underline; cursor: pointer; }
-        .continue-btn {
-            position: absolute; bottom: 20px; width: 90%; padding: 20px 0;
-            background-color: #000; color: #fff; border: none; font-family: 'Oswald'; font-size: 1.2rem; text-transform: uppercase;
-        }
+        /* Экран 2 */
+        #screen2 { justify-content: center; padding-bottom: 15vh; padding-left: 20px; padding-right: 20px; }
+        #screen2 h2 { font-size: 1.8rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 30px; text-align: center; }
+        .date-input { font-family: 'Oswald', sans-serif; font-size: 1.2rem; padding: 15px; width: 100%; max-width: 300px; text-align: center; border: 1px solid #000; background-color: #fff; color: #000; outline: none; text-transform: uppercase; cursor: pointer; margin-bottom: 20px; }
+        .skip-btn { background: none; border: none; font-family: 'Oswald', sans-serif; font-size: 1rem; color: #666; text-decoration: underline; cursor: pointer; margin-bottom: 20px; text-transform: uppercase; }
+        .continue-btn { position: absolute; bottom: 20px; width: 90%; padding: 20px 0; background-color: #000000; color: #ffffff; border: none; font-family: 'Oswald', sans-serif; font-size: 1.2rem; font-weight: 500; text-transform: uppercase; cursor: pointer; letter-spacing: 1px; }
 
+        /* Экран 3 (Загрузка) */
         #screen3 { justify-content: center; align-items: center; }
-        #screen3 h2 { font-size: 1.8rem; text-transform: uppercase; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        .loading-text { font-size: 1.5rem; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; animation: pulse 1.5s infinite alternate; }
+        @keyframes pulse { from { opacity: 0.5; } to { opacity: 1; } }
 
-        /* --- ЭКРАН 4: СОБЫТИЯ --- */
-        #screen4 { display: flex; flex-direction: column; height: 100vh; }
-
-        .header-dates {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 20px 20px 10px 20px; border-bottom: 1px solid #000; position: relative;
-        }
-        .header-dates h2 { font-size: 1.5rem; font-weight: 500; text-decoration: underline; cursor: pointer; }
-        .arrow-btn { background: none; border: none; font-size: 1.5rem; font-family: 'Oswald'; cursor: pointer; padding: 0 10px; }
-        .avatar {
-            position: absolute; top: 15px; right: 15px; width: 30px; height: 30px;
-            background-color: #ff00ff; color: white; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center; font-weight: bold;
-        }
-
-        .main-tabs { display: flex; justify-content: space-around; padding: 15px 0; border-bottom: 1px solid #000; }
-        .main-tab { font-size: 1.1rem; text-transform: uppercase; font-weight: 500; }
-        .main-tab.active { color: #f5a623; }
-
-        .filters-scroll { display: flex; overflow-x: auto; padding: 10px 15px; gap: 10px; scrollbar-width: none; }
-        .filters-scroll::-webkit-scrollbar { display: none; }
-        .filter-btn {
-            padding: 8px 15px; background-color: #fff; border: 1px solid #000;
-            font-family: 'Oswald'; font-size: 0.9rem; text-transform: uppercase; white-space: nowrap; cursor: pointer;
-        }
-        .filter-btn.active { background-color: #f5a623; border-color: #f5a623; }
-
-        /* КОНТЕЙНЕР КАРТЫ */
-        #map {
-            flex: 1;
-            width: 100%;
-            background-color: #e5e5e5; /* Серый фон, пока карта грузится */
-            z-index: 1;
-        }
+        /* Календарь */
+        .flatpickr-calendar { font-family: 'Oswald', sans-serif; }
+        .flatpickr-day.selected { background: #000 !important; border-color: #000 !important; }
+        .flatpickr-day.inRange { background: #eee !important; box-shadow: -5px 0 0 #eee, 5px 0 0 #eee !important; color: #000 !important; }
+        .flatpickr-day.startRange, .flatpickr-day.endRange { background: #000 !important; border-color: #000 !important; }
     </style>
 </head>
 <body>
 
-    <div id="screen1" class="screen active" onclick="goToScreen2()">
+    <div id="screen1" class="screen active" onclick="goToNextScreen('screen2')">
         <h1>ПЕРЕДЕЛКИНО</h1>
         <p>ДОБРО ПОЖАЛОВАТЬ!</p>
     </div>
@@ -98,190 +52,57 @@
     <div id="screen2" class="screen">
         <h2>ВЫБЕРИТЕ ДАТЫ</h2>
         <input type="text" id="date-picker" class="date-input" placeholder="Нажмите для выбора">
-        <button class="skip-btn" onclick="startLoading()">Пропустить</button>
-        <button class="continue-btn" onclick="startLoading()">ПРОДОЛЖИТЬ</button>
+        <button class="skip-btn" onclick="startLoading('01.12 - 03.12')">Пропустить</button>
+        <button class="continue-btn" onclick="submitAction()">ПРОДОЛЖИТЬ</button>
     </div>
 
     <div id="screen3" class="screen">
-        <h2>ПОИСК СОБЫТИЙ...</h2>
+        <div class="loading-text">ПОИСК СОБЫТИЙ...</div>
     </div>
 
-    <div id="screen4" class="screen">
-        <div class="header-dates">
-            <button class="arrow-btn" onclick="changeDate(-1)">&#10094;</button>
-            <h2 id="current-date-display">СОБЫТИЯ 01.12</h2>
-            <button class="arrow-btn" onclick="changeDate(1)">&#10095;</button>
-            <div class="avatar">V</div>
-        </div>
-
-        <div class="main-tabs">
-            <div class="main-tab active">КАРТА</div>
-            <div class="main-tab">ИНТЕРЕСЫ</div>
-            <div class="main-tab">ВСЕ</div>
-        </div>
-
-        <div class="filters-scroll">
-            <button class="filter-btn active" onclick="setFilter(this)">Все</button>
-            <button class="filter-btn" onclick="setFilter(this)">История</button>
-            <button class="filter-btn" onclick="setFilter(this)">Природа</button>
-            <button class="filter-btn" onclick="setFilter(this)">Еда</button>
-            <button class="filter-btn" onclick="setFilter(this)">Музеи</button>
-        </div>
-
-        <!-- Контейнер для карты Яндекс -->
-        <div id="map"></div>
-    </div>
-
-    <!-- ЛОГИКА ПЕРЕХОДОВ -->
-    <script>
-        function goToScreen2() {
-            document.getElementById('screen1').classList.remove('active');
-            document.getElementById('screen2').classList.add('active');
-        }
-
-        function startLoading() {
-            document.getElementById('screen2').classList.remove('active');
-            document.getElementById('screen3').classList.add('active');
-            
-            setTimeout(() => {
-                document.getElementById('screen3').classList.remove('active');
-                document.getElementById('screen4').classList.add('active');
-                
-                // Инициализируем карту Яндекс после показа экрана
-                initYandexMap(); 
-            }, 1500);
-        }
-    </script>
-
-    <!-- КАЛЕНДАРЬ -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+
     <script>
-        flatpickr("#date-picker", { locale: "ru", mode: "range", dateFormat: "d.m.Y" });
-    </script>
+        let selectedDates = [];
 
-    <!-- ЯНДЕКС.КАРТЫ API 3.0 -->
-    <!-- ВАЖНО: Замените 'ВАШ_API_КЛЮЧ' на реальный ключ из кабинета разработчика -->
-    <script src="https://api-maps.yandex.ru/v3/?apikey=fa48b289-f&lang=ru_RU"></script>
-    
-    <script>
-        let yandexMap = null;
-        let markerClusterer = null; // Используем кластеризатор для меток
-
-        // Черно-белый стиль для Яндекс.Карт 3.0
-        // Мы делаем все объекты серыми и убираем лишние цвета
-        const monochromeStyle = [
-            {
-                "tags": { "any": ["landscape", "admin", "water", "road", "poi", "transit"] },
-                "stylers": { "saturation": -1, "lightness": 0.1 } // Полностью обесцвечиваем
-            },
-            {
-                "tags": { "any": ["road"] },
-                "elements": ["geometry.fill"],
-                "stylers": { "color": "#ffffff" } // Дороги белые
-            },
-            {
-                "tags": { "any": ["water"] },
-                "elements": ["geometry.fill"],
-                "stylers": { "color": "#e0e0e0" } // Вода светло-серая
-            },
-            {
-                "tags": { "any": ["landscape"] },
-                "elements": ["geometry.fill"],
-                "stylers": { "color": "#f5f5f5" } // Земля очень светлая
+        flatpickr("#date-picker", {
+            locale: "ru",
+            mode: "range",
+            dateFormat: "d.m.Y",
+            minDate: "today",
+            onChange: function(dates) {
+                window.selectedDates = dates;
             }
-        ];
+        });
 
-        // Функция инициализации карты
-        async function initYandexMap() {
-            if (yandexMap) return; // Если карта уже создана, не дублируем
-
-            try {
-                // 1. Создаем карту с центром на Переделкино
-                // ВАЖНО: Координаты в Яндекс.Картах 3.0 передаются как [долгота, широта]
-                yandexMap = new ymaps3.YMap(document.getElementById('map'), {
-                    location: {
-                        center: [37.333, 55.658], // [lng, lat]
-                        zoom: 14
-                    },
-                    // 2. Применяем черно-белый стиль
-                    // В API 3.0 стиль передается в слое подложки
-                });
-
-                // 3. Добавляем слой подложки с кастомным стилем
-                const layer = new ymaps3.YMapDefaultSchemeLayer({
-                    customization: monochromeStyle // Применяем наш стиль
-                });
-                yandexMap.addChild(layer);
-
-                // 4. Добавляем слой для меток
-                const markersLayer = new ymaps3.YMapMarkerLayer();
-                yandexMap.addChild(markersLayer);
-
-                // 5. Загружаем geo.json
-                const response = await fetch('geo.json');
-                if (!response.ok) throw new Error('Файл geo.json не найден');
-                const geoData = await response.json();
-
-                // 6. Создаем маркеры
-                const markers = geoData.features.map(feature => {
-                    const [lng, lat] = feature.geometry.coordinates; // В GeoJSON [lng, lat]
-                    const props = feature.properties;
-
-                    // Создаем DOM-элемент для кастомного маркера (кружок)
-                    const markerElement = document.createElement('div');
-                    markerElement.className = 'custom-marker';
-                    markerElement.style.cssText = `
-                        width: 20px; height: 20px;
-                        background-color: #fff;
-                        border: 2px solid #000;
-                        border-radius: 50%;
-                        cursor: pointer;
-                        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-                    `;
-
-                    // Создаем маркер с балуном
-                    return new ymaps3.YMapMarker(
-                        { coordinates: [lng, lat] },
-                        markerElement
-                    ).addChild(new ymaps3.YMapPopup({
-                        content: `
-                            <div style="font-family: 'Oswald', sans-serif; padding: 10px; max-width: 200px;">
-                                <b style="font-size: 14px; text-transform: uppercase;">${props.name}</b>
-                                <p style="font-size: 12px; margin-top: 5px; line-height: 1.4;">${props.description}</p>
-                                <p style="font-size: 11px; color: #666; margin-top: 5px;"><i>${props.address || ''}</i></p>
-                            </div>
-                        `
-                    }));
-                });
-
-                // 7. Добавляем все маркеры на слой
-                markers.forEach(marker => markersLayer.addChild(marker));
-
-            } catch (error) {
-                console.error('Ошибка Яндекс.Карт:', error);
-                // Показываем сообщение об ошибке на карте
-                const errorDiv = document.createElement('div');
-                errorDiv.style.cssText = 'position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 2px solid red; z-index: 9999; text-align: center; width: 80%;';
-                errorDiv.innerHTML = `<b>Ошибка загрузки карты!</b><br><br>${error.message}<br><br><small>Проверьте API-ключ и наличие файла geo.json.</small>`;
-                document.getElementById('map').appendChild(errorDiv);
-            }
+        function goToNextScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
         }
 
-        // --- Логика дат и фильтров (без изменений) ---
-        const dates = ["30.11", "01.12", "02.12", "03.12", "04.12"];
-        let currentDateIndex = 1;
-
-        function changeDate(direction) {
-            currentDateIndex += direction;
-            if (currentDateIndex < 0) currentDateIndex = dates.length - 1;
-            if (currentDateIndex >= dates.length) currentDateIndex = 0;
-            document.getElementById('current-date-display').textContent = "СОБЫТИЯ " + dates[currentDateIndex];
+        function submitAction() {
+            let finalDateString = "01.12 - 03.12"; // Дефолт
+            if (window.selectedDates && window.selectedDates.length > 0) {
+                finalDateString = window.selectedDates.map(d => {
+                    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+                }).join(" - ");
+                
+                if (window.selectedDates.length === 1) {
+                     finalDateString = window.selectedDates[0].toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+                }
+            }
+            startLoading(finalDateString);
         }
 
-        function setFilter(button) {
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
+        function startLoading(dateString) {
+            goToNextScreen('screen3');
+            
+            // Имитация загрузки и переход на ДРУГУЮ страницу
+            setTimeout(() => {
+                // Передаем даты в URL (например: events.html?dates=05.12-07.12)
+                window.location.href = 'events.html?dates=' + encodeURIComponent(dateString);
+            }, 2000);
         }
     </script>
 </body>
