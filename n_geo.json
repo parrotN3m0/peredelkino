@@ -1,0 +1,16 @@
+[
+  {
+    "geo_id": 1,
+    "address": "ул. Павленко, 3",
+    "description": "Дом-музей Бориса Пастернака",
+    "geo_data": {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [37.33383, 55.66131]}, "properties": {"name": "Дом-музей Бориса Пастернака", "address": "ул. Павленко, 3", "description": "Мемориальный музей в доме..."}}]},
+    "created_at": "2026-11-28 17:37:14.603750 +00:00"
+  },
+  {
+    "geo_id": 2,
+    "address": "ул. Серафимовича, 3",
+    "description": "Дом-музей Корнея Чуковского",
+    "geo_data": {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [37.33053, 55.65784]}, "properties": {"name": "Дом-музей Корнея Чуковского", "address": "ул. Серафимовича, 3"}}]},
+    "created_at": "2026-11-28 17:37:14.603750 +00:00"
+  }
+]

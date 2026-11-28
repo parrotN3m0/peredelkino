@@ -1,1 +1,86 @@
-{"type":"FeatureCollection","metadata":{"name":"Переделкино","creator":"Yandex Map Constructor"},"features":[{"type":"Feature","id":0,"geometry":{"coordinates":[37.354373,55.655857],"type":"Point"},"properties":{"description":"Железнодорожная станция; </br>\nМосква, Западный административный округ, район Ново-Переделкино","iconCaption":"Переделкино","marker-color":"#1e98ff"}},{"type":"Feature","id":1,"geometry":{"coordinates":[37.32422089987163,55.66240750138225],"type":"Point"},"properties":{"iconCaption":"Усадьба Измалково","marker-color":"#1e98ff"}},{"type":"Feature","id":2,"geometry":{"coordinates":[37.32783651762358,55.65992693169992],"type":"Point"},"properties":{"iconCaption":"Дом Чингиза Айтматова","marker-color":"#1e98ff"}},{"type":"Feature","id":3,"geometry":{"coordinates":[37.328705553344314,55.65895649472409],"type":"Point"},"properties":{"iconCaption":"Костры Чуковского","marker-color":"#1e98ff"}},{"type":"Feature","id":4,"geometry":{"coordinates":[37.33388221674302,55.65697308897347],"type":"Point"},"properties":{"iconCaption":"Дом писателей","marker-color":"#1e98ff"}},{"type":"Feature","id":5,"geometry":{"coordinates":[37.334236268332994,55.6572884996775],"type":"Point"},"properties":{"iconCaption":"Кабинет редкостей","marker-color":"#1e98ff"}},{"type":"Feature","id":6,"geometry":{"coordinates":[37.33348524980879,55.65799209897572],"type":"Point"},"properties":{"iconCaption":"Первая дача","marker-color":"#1e98ff"}},{"type":"Feature","id":7,"geometry":{"coordinates":[37.33397341184942,55.65673501280979],"type":"Point"},"properties":{"iconCaption":"Бар-буфет","marker-color":"#ff931e"}}]}
+{
+  "type": "FeatureCollection",
+  "metadata": { "name": "Переделкино", "creator": "Yandex Map Constructor" },
+  "features": [
+    {
+      "type": "Feature", "id": 0, "geometry": { "coordinates": [37.354373, 55.655857], "type": "Point" },
+      "properties": { "iconCaption": "Переделкино", "description": "Железнодорожная станция. Москва, Западный административный округ, район Ново-Переделкино. Отсюда удобно добираться до городка писателей.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 1, "geometry": { "coordinates": [37.32422089987163, 55.66240750138225], "type": "Point" },
+      "properties": { "iconCaption": "Усадьба Измалково", "description": "Старинная усадьба, памятник архитектуры. Живописное место для прогулок и фотосессий.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 2, "geometry": { "coordinates": [37.32783651762358, 55.65992693169992], "type": "Point" },
+      "properties": { "iconCaption": "Дом Чингиза Айтматова", "description": "Музей, посвященный жизни и творчеству великого киргизского писателя.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 3, "geometry": { "coordinates": [37.328705553344314, 55.65895649472409], "type": "Point" },
+      "properties": { "iconCaption": "Костры Чуковского", "description": "Знаменитое место встреч детских писателей и их читателей.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 4, "geometry": { "coordinates": [37.33388221674302, 55.65697308897347], "type": "Point" },
+      "properties": { "iconCaption": "Дом писателей", "description": "Главный корпус Дома творчества. Здесь проходят основные лекции, встречи и концерты.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 5, "geometry": { "coordinates": [37.334236268332994, 55.6572884996775], "type": "Point" },
+      "properties": { "iconCaption": "Кабинет редкостей", "description": "Таинственное пространство с архивными материалами и старинными вещами.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 6, "geometry": { "coordinates": [37.33348524980879, 55.65799209897572], "type": "Point" },
+      "properties": { "iconCaption": "Первая дача", "description": "Музейный дом, открывшийся после реставрации исторического коттеджа.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 7, "geometry": { "coordinates": [37.33397341184942, 55.65673501280979], "type": "Point" },
+      "properties": { "iconCaption": "Бар-буфет", "description": "Уютное кафе на территории Дома творчества. Отличное место, чтобы перекусить и выпить кофе после экскурсии.", "marker-color": "#ff931e" }
+    },
+    {
+      "type": "Feature", "id": 8, "geometry": { "coordinates": [37.331500, 55.657800], "type": "Point" },
+      "properties": { "iconCaption": "Музей Пастернака", "description": "Дом-музей Бориса Леонидовича Пастернака, где он жил и работал над романом «Доктор Живаго».", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 9, "geometry": { "coordinates": [37.329800, 55.658500], "type": "Point" },
+      "properties": { "iconCaption": "Дом-музей Корнея Чуковского", "description": "Уникальный дом, сохранивший атмосферу творчества знаменитого детского сказочника.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 10, "geometry": { "coordinates": [37.332000, 55.656000], "type": "Point" },
+      "properties": { "iconCaption": "Дом творчества", "description": "Комплекс зданий для проживания и работы писателей. Место притяжения литературной элиты.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 11, "geometry": { "coordinates": [37.334500, 55.657500], "type": "Point" },
+      "properties": { "iconCaption": "Библиотека", "description": "Обширное собрание книг, в том числе редких изданий и автографов писателей.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 12, "geometry": { "coordinates": [37.335000, 55.658000], "type": "Point" },
+      "properties": { "iconCaption": "Зимний сад", "description": "Оранжерея с экзотическими растениями. Идеальное место для отдыха в любую погоду.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 13, "geometry": { "coordinates": [37.336000, 55.657000], "type": "Point" },
+      "properties": { "iconCaption": "Детская площадка", "description": "Безопасная игровая зона для детей с качелями и горками.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 14, "geometry": { "coordinates": [37.328000, 55.660000], "type": "Point" },
+      "properties": { "iconCaption": "Пруд", "description": "Живописный водоем, где можно покормить уток и просто посидеть на берегу.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 15, "geometry": { "coordinates": [37.332500, 55.659000], "type": "Point" },
+      "properties": { "iconCaption": "Аллея славы", "description": "Памятная аллея с бюстами известных писателей и поэтов.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 16, "geometry": { "coordinates": [37.337000, 55.656500], "type": "Point" },
+      "properties": { "iconCaption": "Кафе «Переделкино»", "description": "Место, где можно попробовать блюда по рецептам из книг.", "marker-color": "#ff931e" }
+    },
+    {
+      "type": "Feature", "id": 17, "geometry": { "coordinates": [37.331000, 55.655500], "type": "Point" },
+      "properties": { "iconCaption": "Выставочный зал", "description": "Пространство для временных экспозиций современного искусства и фотографии.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 18, "geometry": { "coordinates": [37.330000, 55.661000], "type": "Point" },
+      "properties": { "iconCaption": "Церковь", "description": "Действующий храм на территории поселка. Архитектурный памятник XIX века.", "marker-color": "#1e98ff" }
+    },
+    {
+      "type": "Feature", "id": 19, "geometry": { "coordinates": [37.334000, 55.655000], "type": "Point" },
+      "properties": { "iconCaption": "Кинозал", "description": "Зал для просмотра кинофильмов и проведения лекций.", "marker-color": "#1e98ff" }
+    }
+  ]
+}

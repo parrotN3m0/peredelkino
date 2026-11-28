@@ -26,7 +26,7 @@
         <div id="tab-map" class="tab-content active">
             <div class="map-container"><div id="map"></div></div>
             
-            <div class="route-section" id="route-section-map">
+            <div class="route-section">
                 <div class="route-title">МОЙ МАРШРУТ</div>
                 <div class="route-list"></div>
                 <div class="route-actions">
@@ -39,45 +39,46 @@
         <!-- ВКЛАДКА: ПО ИНТЕРЕСАМ -->
         <div id="tab-interests" class="tab-content">
             <div class="interests-container" id="interests-container">
-                <!-- Блоки генерируются в HTML для соответствия референсу -->
                 <div class="interest-group">
                     <div class="group-title">МНЕ ИНТЕРЕСНО...</div>
                     <div class="tags-wrapper">
-                        <button class="interest-btn" onclick="toggleInterest(this)">мастер-классы</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">история</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">музыка</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">Окуджава</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">Пастернак</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">Чуковский</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">еда</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">искусство</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">книги</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">экскурсии</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'мастер-классы')">мастер-классы</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'история')">история</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'музыка')">музыка</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'Окуджава')">Окуджава</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'Пастернак')">Пастернак</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'Чуковский')">Чуковский</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'еда')">еда</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'искусство')">искусство</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'книги')">книги</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'прогулки')">прогулки</button>
                     </div>
                 </div>
                 <div class="interest-group">
                     <div class="group-title">Я ПРИЕХАЛ...</div>
                     <div class="tags-wrapper">
-                        <button class="interest-btn" onclick="toggleInterest(this)">с детьми</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">с друзьями</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">один</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">на свидание</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">с семьей</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'с детьми')">с детьми</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'с друзьями')">с друзьями</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'один')">один</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'на свидание')">на свидание</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'с семьей')">с семьей</button>
                     </div>
                 </div>
                 <div class="interest-group">
                     <div class="group-title">МНЕ ХОЧЕТСЯ...</div>
                     <div class="tags-wrapper">
-                        <button class="interest-btn" onclick="toggleInterest(this)">отдохнуть</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">увидеть главное</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">погулять</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">поработать</button>
-                        <button class="interest-btn" onclick="toggleInterest(this)">узнать новое</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'отдохнуть')">отдохнуть</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'увидеть главное')">увидеть главное</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'погулять')">погулять</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'поработать')">поработать</button>
+                        <button class="interest-btn" onclick="toggleInterest(this, 'узнать новое')">узнать новое</button>
                     </div>
                 </div>
             </div>
             
-            <div class="route-section" id="route-section-interests">
+            <div id="interests-events-list" class="all-events-list" style="padding: 0 15px 20px 15px;"></div>
+
+            <div class="route-section">
                 <div class="route-title">МОЙ МАРШРУТ</div>
                 <div class="route-list"></div>
                 <div class="route-actions">
@@ -91,6 +92,15 @@
         <div id="tab-all" class="tab-content">
             <div class="tags-filters" id="tags-container"></div>
             <div class="all-events-list" id="all-events-list"></div>
+            
+            <div class="route-section">
+                <div class="route-title">МОЙ МАРШРУТ</div>
+                <div class="route-list"></div>
+                <div class="route-actions">
+                    <button class="add-route-btn" onclick="scrollToTop()">+</button>
+                    <button class="submit-route-btn">СОСТАВИТЬ МАРШРУТ</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -102,7 +112,7 @@
                 <button class="modal-close" onclick="closeModal()">×</button>
             </div>
             <div class="modal-body" id="modal-events-list"></div>
-            <div class="modal-footer">
+            <div class="modal-footer" id="modal-footer">
                 <button class="add-btn" id="modal-add-btn" onclick="addSelectedToRoute()" disabled>ДОБАВИТЬ ВЫБРАННЫЕ</button>
             </div>
         </div>
@@ -119,55 +129,35 @@
         let currentModalEvents = [];
         let modalSelections = {}; 
         let geoJsonData = null;
+        let activeInterests = new Set();
 
-        // 1. Загрузка данных
         async function loadData() {
             try {
-                // Загружаем события
+                // Загружаем n_events.json вместо events.json
                 const responseEvents = await fetch('events.json');
-                if (!responseEvents.ok) throw new Error('Ошибка загрузки событий');
                 allEvents = await responseEvents.json();
-
-                // Загружаем геоданные
                 const responseGeo = await fetch('map-data.geojson');
-                if (!responseGeo.ok) throw new Error('Ошибка загрузки геоданных');
                 geoJsonData = await responseGeo.json();
-
             } catch (e) {
-                console.error(e);
-                // Тестовые данные, если файлы не найдены
-                allEvents = [
-                    { id: 1, type: "ЭКСКУРСИЯ", title: "ПРОГУЛКА ПО СТАРОМУ ПЕРЕДЕЛКИНУ", times: ["13:00", "15:00"], tags: ["прогулки", "история"], description: "Текст описания...", image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=200&h=150", coordinates: [55.66131, 37.33383], location: "Усадьба Измалково" },
-                    { id: 2, type: "МАСТЕР-КЛАСС", title: "МАСТЕР-КЛАСС ЛИНОГРАВЮРЫ", times: ["15:00"], tags: ["искусство", "мастер-классы"], description: "Текст описания...", image: "https://images.unsplash.com/photo-1579762715118-a6f1d4b934f1?auto=format&fit=crop&q=80&w=200&h=150", coordinates: [55.65784, 37.33053], location: "Дом писателей" },
-                    { id: 3, type: "ВЫСТАВКА", title: "ПЕРВАЯ ДАЧА. ВЫСТАВКА «ХОД КОНЯ»", times: ["11:30", "13:30", "15:30", "17:30"], tags: ["искусство", "музеи"], description: "Текст описания...", image: "https://images.unsplash.com/photo-1543637005-4d639a4e16de?auto=format&fit=crop&q=80&w=200&h=150", coordinates: [55.65335, 37.32635], location: "Первая дача" }
-                ];
-                geoJsonData = {
-                    type: "FeatureCollection",
-                    features: [
-                        { type: "Feature", geometry: { coordinates: [37.33383, 55.66131], type: "Point" }, properties: { iconCaption: "Усадьба Измалково" } },
-                        { type: "Feature", geometry: { coordinates: [37.33053, 55.65784], type: "Point" }, properties: { iconCaption: "Дом писателей" } },
-                        { type: "Feature", geometry: { coordinates: [37.32635, 55.65335], type: "Point" }, properties: { iconCaption: "Первая дача" } }
-                    ]
-                };
+                console.error("Ошибка загрузки данных:", e);
+                alert("Не удалось загрузить данные. Проверьте консоль.");
             }
             initMap();
             renderTags();
             renderAllEventsList();
+            renderInterestsEvents();
             renderRoute();
         }
 
-        // 2. Карта
         function initMap() {
             if (map) return;
-            // Центрируем карту по Москве (Переделкино)
-            map = L.map('map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
+            map = L.map('map', { zoomControl: false }).setView([55.658, 37.333], 15);
             L.control.zoom({ position: 'bottomright' }).addTo(map);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 
             if (geoJsonData && geoJsonData.features) {
                 geoJsonData.features.forEach(feature => {
                     if (feature.geometry && feature.geometry.type === 'Point') {
-                        // В GeoJSON координаты идут [Longitude, Latitude], а Leaflet ждет [Latitude, Longitude]
                         const coords = [feature.geometry.coordinates[1], feature.geometry.coordinates[0]];
                         const locationName = feature.properties.iconCaption || "Локация";
                         
@@ -177,57 +167,70 @@
                     }
                 });
             }
+            setTimeout(() => { map.invalidateSize(); }, 200);
         }
 
-        // 3. Модальное окно
-        function openModal(locationName) {
+        function openModal(locationName, preselectEventId = null) {
             modalSelections = {}; 
             document.getElementById('modal-location-title').innerText = locationName;
             
+            // Ищем события для этой локации
             currentModalEvents = allEvents.filter(e => e.location === locationName);
-            
             const container = document.getElementById('modal-events-list');
+            const footer = document.getElementById('modal-footer');
             container.innerHTML = '';
 
             if (currentModalEvents.length === 0) {
-                container.innerHTML = '<div style="text-align:center; color:#888;">Здесь пока нет событий</div>';
-            }
+                // ЕСЛИ СОБЫТИЙ НЕТ - БЕРЕМ ОПИСАНИЕ ИЗ GEOJSON
+                const feature = geoJsonData.features.find(f => f.properties.iconCaption === locationName);
+                const desc = feature && feature.properties.description ? feature.properties.description : "Описание этой локации скоро появится.";
+                
+                container.innerHTML = `<div class="geo-description" style="font-size: 1rem; line-height: 1.5; color: #333;">${desc}</div>`;
+                footer.style.display = 'none'; // Прячем кнопку добавления в маршрут
+            } else {
+                // ЕСЛИ СОБЫТИЯ ЕСТЬ - РЕНДЕРИМ ИХ
+                footer.style.display = 'block'; // Показываем кнопку
+                
+                currentModalEvents.forEach(event => {
+                    let timeHTML = `<div class="time-options" id="times-${event.id}">`;
+                    event.times.forEach(time => {
+                        timeHTML += `<button class="time-btn" onclick="selectTime(event, ${event.id}, '${time}')">${time}</button>`;
+                    });
+                    timeHTML += `</div>`;
 
-            currentModalEvents.forEach(event => {
-                let timeHTML = `<div class="time-options" id="times-${event.id}">`;
-                event.times.forEach(time => {
-                    timeHTML += `<button class="time-btn" onclick="selectTime(event, ${event.id}, '${time}')">${time}</button>`;
-                });
-                timeHTML += `</div>`;
-
-                container.innerHTML += `
-                    <div class="modal-card" id="card-${event.id}">
-                        <div class="modal-card-checkbox" onclick="toggleCardSelection(${event.id})"></div>
-                        <div class="modal-event-info" onclick="toggleCardSelection(${event.id})">
-                            <div class="modal-event-type">${event.type}</div>
-                            <div class="modal-event-title">${event.title}</div>
-                            ${timeHTML}
-                            <div style="display:flex; justify-content:space-between; align-items:flex-end; width:100%;">
-                                <div class="event-details" id="desc-${event.id}">${event.description || 'Описание скоро появится.'}</div>
-                                <div class="expand-icon" id="icon-${event.id}" onclick="toggleDetails(event, ${event.id})">∨</div>
+                    container.innerHTML += `
+                        <div class="modal-card" id="card-${event.id}">
+                            <div class="modal-card-checkbox" onclick="toggleCardSelection(${event.id})"></div>
+                            <div class="modal-event-info" onclick="toggleCardSelection(${event.id})">
+                                <div class="modal-event-type">${event.type}</div>
+                                <div class="modal-event-title">${event.title}</div>
+                                ${timeHTML}
+                                <div style="display:flex; justify-content:space-between; align-items:flex-end; width:100%;">
+                                    <div class="event-details" id="desc-${event.id}">${event.description || 'Описание скоро появится.'}</div>
+                                    <div class="expand-icon" id="icon-${event.id}" onclick="toggleDetails(event, ${event.id})">∨</div>
+                                </div>
                             </div>
+                            <img src="${event.image}" style="width: 30%; height: 80px; object-fit: cover;">
                         </div>
-                        <img src="${event.image}" style="width: 30%; height: 80px; object-fit: cover;">
-                    </div>
-                `;
+                    `;
 
-                // АВТОВЫБОР ВРЕМЕНИ: Если время всего одно, выбираем его сразу
-                if (event.times.length === 1) {
-                    modalSelections[event.id] = event.times[0];
-                    document.getElementById(`card-${event.id}`).classList.add('selected');
-                    setTimeout(() => {
-                        const timeBtn = document.querySelector(`#times-${event.id} .time-btn`);
-                        if(timeBtn) timeBtn.classList.add('selected');
-                    }, 10);
-                }
-            });
-
-            updateModalButton();
+                    if (event.id === preselectEventId || event.times.length === 1) {
+                        const autoTime = event.times.length === 1 ? event.times[0] : null;
+                        if (autoTime) {
+                            modalSelections[event.id] = autoTime;
+                            document.getElementById(`card-${event.id}`).classList.add('selected');
+                            setTimeout(() => {
+                                const timeBtn = document.querySelector(`#times-${event.id} .time-btn`);
+                                if(timeBtn) timeBtn.classList.add('selected');
+                            }, 10);
+                        } else {
+                            modalSelections[event.id] = null;
+                            document.getElementById(`card-${event.id}`).classList.add('selected');
+                        }
+                    }
+                });
+                updateModalButton();
+            }
             document.getElementById('map-modal').classList.add('active');
         }
 
@@ -257,10 +260,8 @@
             if (!modalSelections.hasOwnProperty(eventId) || !modalSelections[eventId]) {
                  if(!modalSelections.hasOwnProperty(eventId)) toggleCardSelection(eventId);
             }
-
             document.querySelectorAll(`#times-${eventId} .time-btn`).forEach(b => b.classList.remove('selected'));
             e.target.classList.add('selected');
-            
             modalSelections[eventId] = time; 
             updateModalButton();
         }
@@ -268,15 +269,12 @@
         function updateModalButton() {
             const btn = document.getElementById('modal-add-btn');
             const keys = Object.keys(modalSelections);
-            
             if (keys.length === 0) {
                 btn.disabled = true;
                 btn.innerText = "ВЫБЕРИТЕ СОБЫТИЯ";
                 return;
             }
-
             const allHaveTime = keys.every(id => modalSelections[id] !== null);
-            
             if (allHaveTime) {
                 btn.disabled = false;
                 btn.innerText = `ДОБАВИТЬ (${keys.length})`;
@@ -295,25 +293,19 @@
                     myRoute.push({ ...event, selectedTime: time });
                 }
             });
-            
             renderRoute();
             closeModal();
         }
 
-        // 4. Рендер маршрута (С добавлением логики конфликтов)
         function renderRoute() {
             const routeContainers = document.querySelectorAll('.route-list');
-            
             routeContainers.forEach(container => {
                 container.innerHTML = '';
                 if (myRoute.length === 0) {
-                    container.innerHTML = `<div style="text-align:center; color:#999; font-size: 0.9rem; padding: 10px;">Выберите события на карте или во вкладке "Список"</div>`;
+                    container.innerHTML = `<div style="text-align:center; color:#999; font-size: 0.9rem; padding: 10px;">Выберите события из списка или на карте</div>`;
                     return;
                 }
-                
                 myRoute.sort((a, b) => a.selectedTime.localeCompare(b.selectedTime));
-
-                // Группируем по времени для поиска конфликтов
                 let currentTime = null;
                 let timeGroup = [];
 
@@ -354,13 +346,11 @@
             renderRoute();
         }
 
-        // 5. Вкладка СПИСОК
         function renderTags() {
             const tags = new Set();
             allEvents.forEach(e => { if(e.tags) e.tags.forEach(t => tags.add(t)); });
-            
             const container = document.getElementById('tags-container');
-            container.innerHTML = `<button class="tag-btn active" onclick="filterByTag('all', this)">ВСЕ</button>`;
+            container.innerHTML = `<button class="tag-btn active" onclick="filterByTag('all', this)">все</button>`;
             tags.forEach(tag => {
                 container.innerHTML += `<button class="tag-btn" onclick="filterByTag('${tag}', this)">${tag}</button>`;
             });
@@ -369,24 +359,35 @@
         function renderAllEventsList(tag = 'all') {
             const container = document.getElementById('all-events-list');
             container.innerHTML = '';
-            
-            let filtered = allEvents;
-            if (tag !== 'all') {
-                filtered = allEvents.filter(e => e.tags && e.tags.includes(tag));
-            }
+            let filtered = tag === 'all' ? allEvents : allEvents.filter(e => e.tags && e.tags.includes(tag));
 
             filtered.forEach(event => {
                 container.innerHTML += `
-                    <div class="event-card" style="background: #fff; border: 1px solid #eee;">
-                        <div class="event-info">
-                            <div class="event-type" style="font-size: 0.7rem; color: #888;">${event.type}</div>
-                            <div class="event-title">${event.title}</div>
-                            <div class="event-time">${event.times.join(' / ')}</div>
+                    <div class="event-card-list">
+                        <div class="event-card-top">
+                            <div class="event-info-list">
+                                <div class="event-type">${event.type}</div>
+                                <div class="event-title">${event.title}</div>
+                                <div class="event-time">${event.times.join(' ')}</div>
+                                <div class="list-description" id="list-desc-${event.id}">${event.description}</div>
+                            </div>
+                            <img src="${event.image}" class="event-image-list">
                         </div>
-                        <img src="${event.image}" class="event-image">
+                        <div class="event-card-bottom">
+                            <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(${event.id})">⌄</div>
+                            <div class="bottom-actions">
+                                <span class="more-details-btn" onclick="toggleListDetails(${event.id})">ПОДРОБНЕЕ</span>
+                                <button class="list-add-btn" onclick="openModal('${event.location}', ${event.id})">В МАРШРУТ</button>
+                            </div>
+                        </div>
                     </div>
                 `;
             });
+        }
+
+        function toggleListDetails(id) {
+            document.getElementById(`list-desc-${id}`).classList.toggle('active');
+            document.getElementById(`list-icon-${id}`).classList.toggle('active');
         }
 
         function filterByTag(tag, btn) {
@@ -395,16 +396,58 @@
             renderAllEventsList(tag);
         }
 
-        // 6. Вспомогательные функции (Скролл и Интересы)
-        function scrollToTop() {
-            const activeTab = document.querySelector('.tab-content.active');
-            if(activeTab) {
-                activeTab.scrollTo({ top: 0, behavior: 'smooth' });
+        function toggleInterest(btn, tag) {
+            btn.classList.toggle('active');
+            if (activeInterests.has(tag)) {
+                activeInterests.delete(tag);
+            } else {
+                activeInterests.add(tag);
             }
+            renderInterestsEvents();
         }
 
-        function toggleInterest(btn) {
-            btn.classList.toggle('active');
+        function renderInterestsEvents() {
+            const container = document.getElementById('interests-events-list');
+            container.innerHTML = '';
+
+            if (activeInterests.size === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#888; font-size: 0.9rem; margin-top: 10px;">Выберите интересы выше, чтобы увидеть события</div>';
+                return;
+            }
+
+            const filtered = allEvents.filter(e => e.tags && e.tags.some(t => activeInterests.has(t)));
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#888; font-size: 0.9rem; margin-top: 10px;">По выбранным интересам событий нет</div>';
+                return;
+            }
+
+            filtered.forEach(event => {
+                container.innerHTML += `
+                    <div class="event-card-list">
+                        <div class="event-card-top">
+                            <div class="event-info-list">
+                                <div class="event-type">${event.type}</div>
+                                <div class="event-title">${event.title}</div>
+                                <div class="event-time">${event.times.join(' ')}</div>
+                                <div class="list-description" id="list-desc-${event.id}">${event.description}</div>
+                            </div>
+                            <img src="${event.image}" class="event-image-list">
+                        </div>
+                        <div class="event-card-bottom">
+                            <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(${event.id})">⌄</div>
+                            <div class="bottom-actions">
+                                <span class="more-details-btn" onclick="toggleListDetails(${event.id})">ПОДРОБНЕЕ</span>
+                                <button class="list-add-btn" onclick="openModal('${event.location}', ${event.id})">В МАРШРУТ</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function scrollToTop() {
+            const activeTab = document.querySelector('.tab-content.active');
+            if(activeTab) activeTab.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function switchTab(tabId, btnElement) {
@@ -413,7 +456,9 @@
             btnElement.classList.add('active');
             document.getElementById('tab-' + tabId).classList.add('active');
             
-            if (tabId === 'map' && map) setTimeout(() => { map.invalidateSize(); }, 100);
+            if (tabId === 'map' && map) {
+                setTimeout(() => { map.invalidateSize(); }, 150);
+            }
         }
 
         loadData();
