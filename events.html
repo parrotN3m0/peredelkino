@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Переделкино - События</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Стили Leaflet для карты -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Oswald', sans-serif; background-color: #fafafa; color: #000000; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+        
+        .app-container { display: flex; flex-direction: column; height: 100vh; }
+
+        /* Шапка */
+        .app-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 15px; font-size: 0.9rem; border-bottom: 1px solid #ddd; background: #fff; z-index: 1000; }
+        .app-header .logo { font-size: 1.3rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+        
+        /* Вкладки */
+        .tabs { display: flex; width: 100%; border-bottom: 1px solid #ddd; background: #fff; z-index: 1000; }
+        .tab-btn { flex: 1; padding: 15px 0; background: none; border: none; font-family: 'Oswald', sans-serif; font-size: 1rem; font-weight: 500; text-transform: uppercase; color: #000; cursor: pointer; }
+        .tab-btn.active { color: #e5a93b; }
+
+        /* Контент */
+        .tab-content { display: none; flex: 1; overflow-y: auto; }
+        .tab-content.active { display: flex; flex-direction: column; }
+        
+        /* Настройка для карты (убираем отступы) */
+        #tab-map { padding: 0; }
+        #map { width: 100%; height: 100%; z-index: 1; }
+
+        /* ИНТЕРЕСЫ */
+        #tab-interests { padding: 15px; }
+        .interests-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .interest-card { border: 1px solid #000; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; height: 120px; background: #fff; }
+        .interest-card .icon { font-size: 2rem; margin-bottom: 10px; }
+        .interest-card .title { font-size: 0.9rem; font-weight: 500; text-transform: uppercase; }
+
+        /* ВСЕ (События) */
+        #tab-all { padding: 15px; overflow-y: auto; }
+        .filters { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .filter-btn { padding: 5px 15px; border: 1px solid #ccc; background: #fff; font-family: 'Oswald', sans-serif; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+        .filter-btn.active { border-color: #e5a93b; background: #e5a93b; color: #fff; }
+
+        .events-list { display: flex; flex-direction: column; gap: 15px; }
+        .event-card { display: flex; background: #f0f0f0; padding: 15px; justify-content: space-between; align-items: stretch; }
+        .event-info { display: flex; flex-direction: column; justify-content: space-between; width: 60%; }
+        .event-type { font-size: 0.7rem; text-transform: uppercase; color: #666; margin-bottom: 5px; }
+        .event-title { font-size: 1.1rem; font-weight: 500; text-transform: uppercase; line-height: 1.2; margin-bottom: 10px; }
+        .event-time { font-size: 0.85rem; font-weight: 400; }
+        .event-image { width: 35%; height: 100px; object-fit: cover; border-radius: 4px; }
+
+        /* Стили для всплывающих окон Leaflet */
+        .leaflet-popup-content-wrapper { border-radius: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .leaflet-popup-content { font-family: 'Oswald', sans-serif; margin: 15px; }
+        .map-popup-title { font-size: 1.1rem; font-weight: 500; text-transform: uppercase; margin-bottom: 5px; color: #000; }
+        .map-popup-address { font-size: 0.8rem; color: #666; margin-bottom: 10px; }
+        .map-popup-desc { font-size: 0.85rem; line-height: 1.4; font-weight: 400; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Шапка -->
+        <div class="app-header">
+            <div id="header-dates">01.12 - 03.12</div>
+            <div class="logo">ПЕРЕДЕЛКИНО</div>
+            <div>14:00-18:00</div>
+        </div>
+
+        <!-- Табы -->
+        <div class="tabs">
+            <button class="tab-btn" onclick="switchTab('map', this)">КАРТА</button>
+            <button class="tab-btn" onclick="switchTab('interests', this)">ИНТЕРЕСЫ</button>
+            <button class="tab-btn active" onclick="switchTab('all', this)">ВСЕ</button>
+        </div>
+
+        <!-- КАРТА -->
+        <div id="tab-map" class="tab-content">
+            <div id="map"></div>
+        </div>
+
+        <!-- ИНТЕРЕСЫ -->
+        <div id="tab-interests" class="tab-content">
+            <div class="interests-grid">
+                <div class="interest-card"><div class="icon">📖</div><div class="title">История и писатели</div></div>
+                <div class="interest-card"><div class="icon">👨‍👩‍👧</div><div class="title">С детьми</div></div>
+                <div class="interest-card"><div class="icon">🎨</div><div class="title">Лекции и мастер-классы</div></div>
+                <div class="interest-card"><div class="icon">☕</div><div class="title">Еда и кофе</div></div>
+                <div class="interest-card"><div class="icon">🌳</div><div class="title">Прогулки и природа</div></div>
+                <div class="interest-card"><div class="icon">🏛️</div><div class="title">Музеи и выставки</div></div>
+            </div>
+        </div>
+
+        <!-- ВСЕ -->
+        <div id="tab-all" class="tab-content active">
+            <div class="filters">
+                <button class="filter-btn active">Все</button>
+                <button class="filter-btn">История</button>
+                <button class="filter-btn">Природа</button>
+                <button class="filter-btn">Еда</button>
+                <button class="filter-btn">Музеи</button>
+            </div>
+            <div class="events-list" id="events-container">
+                <div style="text-align: center; color: #666; padding: 20px;">Загрузка данных...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // 1. Получаем даты из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const passedDates = urlParams.get('dates');
+        if (passedDates) {
+            document.getElementById('header-dates').innerText = passedDates;
+        }
+
+        // 2. Переменная для хранения экземпляра карты
+        let map;
+        let mapInitialized = false;
+
+        // 3. Инициализация карты
+        function initMap() {
+            // Если карта уже создана, не создаем заново (просто обновляем размеры)
+            if (mapInitialized) {
+                map.invalidateSize();
+                return;
+            }
+
+            // Координаты центра (примерно между вашими точками)
+            map = L.map('map', {
+                zoomControl: false // Отключаем стандартные кнопки зума для минимализма
+            }).setView([55.6578, 37.3305], 15);
+
+            // Добавляем кнопки зума в правый нижний угол
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+            // Подключаем бесплатные тайлы (CartoDB Positron - светлый минималистичный стиль)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Загружаем GeoJSON
+            fetch('map-data.geojson')
+                .then(response => {
+                    if (!response.ok) throw new Error('Файл не найден');
+                    return response.json();
+                })
+                .then(data => {
+                    L.geoJSON(data, {
+                        // Настройка вида меток (кружки в стиле вашего дизайна)
+                        pointToLayer: function (feature, latlng) {
+                            return L.circleMarker(latlng, {
+                                radius: 8,
+                                fillColor: '#ffffff', // Белый центр
+                                color: '#000000',     // Черная обводка
+                                weight: 3,
+                                opacity: 1,
+                                fillOpacity: 1
+                            });
+                        },
+                        // Настройка всплывающих окон
+                        onEachFeature: function (feature, layer) {
+                            if (feature.properties) {
+                                const props = feature.properties;
+                                const popupContent = `
+                                    <div class="map-popup-title">${props.name || 'Без названия'}</div>
+                                    <div class="map-popup-address">${props.address || ''}</div>
+                                    <div class="map-popup-desc">${props.description || ''}</div>
+                                `;
+                                layer.bindPopup(popupContent, {
+                                    maxWidth: 250,
+                                    className: 'custom-popup'
+                                });
+                            }
+                        }
+                    }).addTo(map);
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки GeoJSON:', error);
+                    // Если файла нет (например, открыто локально), показываем тестовую метку
+                    L.circleMarker([55.66131, 37.33383], {
+                        radius: 8, fillColor: '#fff', color: '#000', weight: 3
+                    }).addTo(map).bindPopup('<b>Тестовая метка</b><br>GeoJSON файл не найден.');
+                });
+
+            mapInitialized = true;
+        }
+
+        // 4. Переключение вкладок
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            btnElement.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            // Если переключились на карту - инициализируем или обновляем её размер
+            if (tabId === 'map') {
+                // Небольшая задержка нужна, чтобы DOM успел отрисовать контейнер
+                setTimeout(() => {
+                    initMap();
+                }, 100);
+            }
+        }
+
+        // 5. Загрузка событий для вкладки "ВСЕ"
+        async function loadEventsData() {
+            const container = document.getElementById('events-container');
+            try {
+                const response = await fetch('events.json');
+                if (!response.ok) throw new Error('Файл не найден');
+                const events = await response.json();
+                renderEvents(events, container);
+            } catch (error) {
+                console.log("Файл events.json не найден. Используем тестовые данные.");
+                const fallbackEvents = [
+                    { type: "МАСТЕР-КЛАСС", title: "МАСТЕР-КЛАСС ЛИНОГРАВЮРЫ", time: "15:00", image: "https://images.unsplash.com/photo-1579762715118-a6f1d4b934f1?auto=format&fit=crop&q=80&w=200&h=150" },
+                    { type: "ВЫСТАВКА", title: "ПЕРВАЯ ДАЧА. ВЫСТАВКА «ХОД КОНЯ»", time: "11:30 13:30 15:30 17:30", image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=200&h=150" }
+                ];
+                renderEvents(fallbackEvents, container);
+            }
+        }
+
+        function renderEvents(events, container) {
+            container.innerHTML = '';
+            events.forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                card.innerHTML = `
+                    <div class="event-info">
+                        <div>
+                            <div class="event-type">${event.type}</div>
+                            <div class="event-title">${event.title}</div>
+                        </div>
+                        <div class="event-time">${event.time}</div>
+                    </div>
+                    <img src="${event.image}" class="event-image" alt="${event.title}">
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Запускаем загрузку событий
+        loadEventsData();
+    </script>
+</body>
+</html>
