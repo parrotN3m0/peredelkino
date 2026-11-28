@@ -2,17 +2,18 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <!-- Этот тег важен для правильного отображения на телефонах -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Переделкино</title>
     
-    <!-- Подключение узкого шрифта для схожести с оригиналом -->
+    <!-- Шрифт -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
 
+    <!-- Стили календаря Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
     <style>
-        /* Сброс стандартных отступов */
         * {
             margin: 0;
             padding: 0;
@@ -20,39 +21,36 @@
         }
 
         body {
-            font-family: 'Oswald', sans-serif; /* Применяем узкий шрифт */
+            font-family: 'Oswald', sans-serif;
             background-color: #ffffff;
             color: #000000;
-            overflow: hidden; /* Запрещаем прокрутку */
-            -webkit-tap-highlight-color: transparent; /* Убираем синюю рамку при тапе на iPhone */
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Общие стили для экранов */
         .screen {
             position: absolute;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            display: none; /* По умолчанию скрыты */
+            display: none;
             flex-direction: column;
             align-items: center;
             background-color: #fff;
-            transition: opacity 0.3s ease; /* Плавное появление */
+            transition: opacity 0.3s ease;
         }
 
-        /* Класс для активного экрана */
         .screen.active {
             display: flex;
         }
 
-        /* --- СТИЛИ ПЕРВОГО ЭКРАНА --- */
+        /* --- ПЕРВЫЙ ЭКРАН --- */
         #screen1 {
             justify-content: center;
-            cursor: pointer; /* Показывает, что на экран можно нажать */
+            cursor: pointer;
         }
 
-        /* Эффект при нажатии на первый экран */
         #screen1:active {
             opacity: 0.8;
         }
@@ -71,11 +69,12 @@
             text-transform: uppercase;
         }
 
-        /* --- СТИЛИ ВТОРОГО ЭКРАНА --- */
+        /* --- ВТОРОЙ ЭКРАН --- */
         #screen2 {
             justify-content: center;
-            /* Сдвигаем контент чуть выше центра, как на картинке */
-            padding-bottom: 10vh; 
+            padding-bottom: 15vh; /* Оставляем место для кнопок */
+            padding-left: 20px;
+            padding-right: 20px;
         }
 
         #screen2 h2 {
@@ -83,13 +82,45 @@
             font-weight: 400;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            margin-bottom: 30px;
+            text-align: center;
         }
 
-        /* Кнопка внизу */
+        /* Поле ввода для календаря */
+        .date-input {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            padding: 15px;
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            border: 1px solid #000;
+            background-color: #fff;
+            color: #000;
+            outline: none;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        /* Кнопка Пропустить (текстовая) */
+        .skip-btn {
+            background: none;
+            border: none;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            color: #666;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Основная кнопка внизу */
         .continue-btn {
             position: absolute;
-            bottom: 20px; /* Отступ от низа экрана */
-            width: 90%; /* Ширина кнопки */
+            bottom: 20px;
+            width: 90%;
             padding: 20px 0;
             background-color: #000000;
             color: #ffffff;
@@ -100,10 +131,30 @@
             text-transform: uppercase;
             cursor: pointer;
             letter-spacing: 1px;
+            transition: opacity 0.2s;
         }
 
         .continue-btn:active {
             background-color: #333333;
+        }
+
+        /* Настройка календаря под минималистичный стиль */
+        .flatpickr-calendar {
+            font-family: 'Oswald', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .flatpickr-day.selected {
+            background: #000 !important;
+            border-color: #000 !important;
+        }
+        .flatpickr-day.inRange {
+            background: #eee !important;
+            box-shadow: -5px 0 0 #eee, 5px 0 0 #eee !important;
+            color: #000 !important;
+        }
+        .flatpickr-day.startRange, .flatpickr-day.endRange {
+            background: #000 !important;
+            border-color: #000 !important;
         }
     </style>
 </head>
@@ -118,22 +169,68 @@
     <!-- ВТОРОЙ ЭКРАН -->
     <div id="screen2" class="screen">
         <h2>ВЫБЕРИТЕ ДАТЫ</h2>
+        
+        <!-- Поле для календаря -->
+        <input type="text" id="date-picker" class="date-input" placeholder="Нажмите для выбора">
+        
+        <!-- Кнопка пропуска -->
+        <button class="skip-btn" onclick="skipDates()">Пропустить</button>
+        
         <!-- Кнопка Продолжить -->
-        <button class="continue-btn" onclick="alert('Здесь будет переход к выбору дат')">ПРОДОЛЖИТЬ</button>
+        <button class="continue-btn" id="submit-btn" onclick="submitAction()">ПРОДОЛЖИТЬ</button>
     </div>
 
+    <!-- Скрипт переключения экранов -->
     <script>
-        // Функция для переключения экранов
         function goToNextScreen() {
-            // Находим оба экрана
-            const screen1 = document.getElementById('screen1');
-            const screen2 = document.getElementById('screen2');
+            document.getElementById('screen1').classList.remove('active');
+            document.getElementById('screen2').classList.add('active');
+        }
+    </script>
 
-            // Убираем класс active у первого экрана (он скрывается)
-            screen1.classList.remove('active');
+    <!-- Библиотека Flatpickr -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Русский язык для календаря -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+
+    <script>
+        let selectedDates = []; // Переменная для хранения выбранных дат
+
+        // Инициализация календаря
+        flatpickr("#date-picker", {
+            locale: "ru",           // Русский язык
+            mode: "range",          // Режим выбора диапазона (позволяет выбрать одну или две даты)
+            dateFormat: "d.m.Y",    // Формат даты (День.Месяц.Год)
+            minDate: "today",       // Запрет выбора прошедших дат (можно убрать)
+            onChange: function(selectedDates, dateStr, instance) {
+                // Сохраняем выбранные даты
+                window.selectedDates = selectedDates;
+            }
+        });
+
+        // Функция для кнопки "Продолжить"
+        function submitAction() {
+            if (window.selectedDates && window.selectedDates.length > 0) {
+                // Преобразуем объекты дат в читаемый формат
+                let formattedDates = window.selectedDates.map(d => {
+                    return d.toLocaleDateString('ru-RU'); 
+                }).join(" - ");
+
+                alert("Вы выбрали: " + formattedDates + "\nДалее будет переход на следующий шаг.");
+                // Здесь вы можете добавить переход на 3-й экран или отправку данных
+            } else {
+                alert("Вы не выбрали даты. Нажмите 'Пропустить' или выберите дату.");
+            }
+        }
+
+        // Функция для кнопки "Пропустить"
+        function skipDates() {
+            // Сбрасываем календарь, если что-то было выбрано
+            document.querySelector("#date-picker")._flatpickr.clear();
+            window.selectedDates = [];
             
-            // Добавляем класс active второму экрану (он появляется)
-            screen2.classList.add('active');
+            alert("Вы пропустили выбор дат.\nДалее будет переход на следующий шаг.");
+            // Здесь логика перехода без дат
         }
     </script>
 </body>
