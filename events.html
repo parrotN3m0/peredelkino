@@ -6,6 +6,60 @@
     <title>Переделкино</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Дополнительные стили для новых требований */
+        .event-card-list {
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            border: 1px solid transparent;
+        }
+        .event-card-list.selected {
+            border: 2px solid #f39c12; /* Оранжевая рамка как на скрине */
+            background-color: #fff9f0;
+        }
+        .list-description {
+            display: none; /* Скрыто по умолчанию */
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+        .list-description.active {
+            display: block;
+        }
+        .expand-icon-list {
+            transition: transform 0.3s;
+            cursor: pointer;
+            padding: 5px;
+            display: inline-block;
+        }
+        .expand-icon-list.active {
+            transform: rotate(180deg);
+        }
+        .more-details-btn {
+            display: inline-block;
+            margin-top: 10px;
+            color: #1e98ff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .more-details-btn:hover {
+            text-decoration: underline;
+        }
+        .conflict-warning {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            margin: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #f5c6cb;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
 
@@ -25,9 +79,7 @@
 
         <!-- ВКЛАДКА: КАРТА -->
         <div id="tab-map" class="tab-content active">
-            <!-- Добавлены теги для карты -->
             <div class="tags-filters" id="map-tags-container" style="padding: 10px 15px 0 15px;"></div>
-            
             <div class="map-container"><div id="map"></div></div>
             
             <div class="route-section">
@@ -162,7 +214,6 @@
 
         async function loadData() {
             try {
-                // ИСПРАВЛЕНО: n_events.json -> events.json
                 const responseEvents = await fetch('events.json');
                 allEvents = await responseEvents.json();
                 const responseGeo = await fetch('map-data.geojson');
@@ -173,10 +224,8 @@
                 geoJsonData = fallbackGeo;
             }
             
-            // Добавляем даты, если их нет в JSON (для разделения по дням)
             allEvents.forEach((e, index) => {
                 if (!e.date) {
-                    // Распределяем по дням для наглядности
                     e.date = index < 5 ? "01.12" : (index < 12 ? "02.12" : "03.12");
                 }
             });
@@ -199,7 +248,6 @@
         }
 
         function renderMapMarkers(eventsToRender) {
-            // Очищаем старые маркеры
             mapMarkers.forEach(marker => map.removeLayer(marker));
             mapMarkers = [];
 
@@ -209,7 +257,6 @@
                         const coords = [feature.geometry.coordinates[1], feature.geometry.coordinates[0]];
                         const locationName = feature.properties.iconCaption || "Локация";
                         
-                        // Показываем маркер, если есть события в этой локации, либо если фильтр "все"
                         const hasEvents = eventsToRender.some(e => e.location === locationName);
                         const isAll = eventsToRender === allEvents;
 
@@ -407,6 +454,9 @@
                 }
             });
             renderRoute();
+            // Обновляем списки, чтобы подсветить выбранные события
+            renderAllEventsList(); 
+            renderInterestsEvents();
             closeModal();
         }
 
@@ -431,7 +481,7 @@
 
                 const renderGroup = (group) => {
                     if (group.length > 1) {
-                        container.innerHTML += `<div class="conflict-warning" style="background:#fff3cd; color:#856404; padding:8px; margin:10px 0; border-radius:4px; font-size:0.8rem; text-align:center;">${group.length} СОБЫТИЯ В ОДНО ВРЕМЯ - ВЫБЕРИТЕ ОДНО</div>`;
+                        container.innerHTML += `<div class="conflict-warning">${group.length} СОБЫТИЯ В ОДНО ВРЕМЯ - ВЫБЕРИТЕ ОДНО</div>`;
                     }
                     group.forEach(event => {
                         container.innerHTML += `
@@ -449,7 +499,6 @@
                 };
 
                 myRoute.forEach(event => {
-                    // Разделение по дням
                     if (event.date !== currentDate) {
                         if (timeGroup.length > 0) renderGroup(timeGroup);
                         container.innerHTML += `<div class="day-header" style="font-weight: bold; margin: 15px 0 10px; font-size: 1rem;">${event.date}</div>`;
@@ -474,6 +523,8 @@
         function removeFromRoute(id, time, date) {
             myRoute = myRoute.filter(e => !(e.id === id && e.selectedTime === time && e.date === date));
             renderRoute();
+            renderAllEventsList();
+            renderInterestsEvents();
         }
 
         // --- СПИСКИ И ФИЛЬТРЫ ---
@@ -490,13 +541,12 @@
             });
             
             containerAll.innerHTML = html;
-            containerMap.innerHTML = html.replace(/filterByTag/g, 'filterMapByTag'); // Клонируем для карты
+            containerMap.innerHTML = html.replace(/filterByTag/g, 'filterMapByTag');
         }
 
         function filterMapByTag(tag, btn) {
             document.querySelectorAll('#map-tags-container .tag-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            
             const filtered = tag === 'all' ? allEvents : allEvents.filter(e => e.tags && e.tags.includes(tag));
             renderMapMarkers(filtered);
         }
@@ -509,41 +559,43 @@
             let currentDate = null;
 
             filtered.forEach(event => {
-                // Разделение по дням
                 if (event.date !== currentDate) {
                     container.innerHTML += `<div class="day-header" style="font-weight: bold; margin: 15px 0 10px; font-size: 1rem;">${event.date}</div>`;
                     currentDate = event.date;
                 }
 
-                // Логика кнопки "Подробнее"
+                const isInRoute = myRoute.some(r => r.id == event.id);
+                
+                // Ссылка "Подробнее" теперь скрыта внутри описания
                 const detailsBtn = event.detail_link 
-                    ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn">ПОДРОБНЕЕ</a>` 
+                    ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ НА САЙТЕ</a>` 
                     : '';
 
                 container.innerHTML += `
-                    <div class="event-card-list">
+                    <div class="event-card-list ${isInRoute ? 'selected' : ''}" onclick="openModal('${event.location}', ${event.id})">
                         <div class="event-card-top">
                             <div class="event-info-list">
                                 <div class="event-type">${event.type} • ${event.date || '01.12'}</div>
                                 <div class="event-title">${event.title}</div>
                                 <div class="event-time">${event.times.join(' ')}</div>
-                                <div class="list-description" id="list-desc-${event.id}">${event.description}</div>
+                                <div class="list-description" id="list-desc-${event.id}">
+                                    ${event.description}
+                                    ${detailsBtn}
+                                </div>
                             </div>
                             <img src="${event.image}" class="event-image-list">
                         </div>
                         <div class="event-card-bottom">
-                            <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(${event.id})">⌄</div>
-                            <div class="bottom-actions">
-                                ${detailsBtn}
-                                <button class="list-add-btn" onclick="openModal('${event.location}', ${event.id})">В МАРШРУТ</button>
-                            </div>
+                            <!-- Кнопка "В МАРШРУТ" убрана. Клик по карточке вызывает модалку -->
+                            <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(event, ${event.id})">⌄</div>
                         </div>
                     </div>
                 `;
             });
         }
 
-        function toggleListDetails(id) {
+        function toggleListDetails(e, id) {
+            e.stopPropagation(); // Останавливаем всплытие, чтобы не открывалось модальное окно
             document.getElementById(`list-desc-${id}`).classList.toggle('active');
             document.getElementById(`list-icon-${id}`).classList.toggle('active');
         }
@@ -587,27 +639,28 @@
                     currentDate = event.date;
                 }
 
+                const isInRoute = myRoute.some(r => r.id == event.id);
+
                 const detailsBtn = event.detail_link 
-                    ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn">ПОДРОБНЕЕ</a>` 
+                    ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ НА САЙТЕ</a>` 
                     : '';
 
                 container.innerHTML += `
-                    <div class="event-card-list">
+                    <div class="event-card-list ${isInRoute ? 'selected' : ''}" onclick="openModal('${event.location}', ${event.id})">
                         <div class="event-card-top">
                             <div class="event-info-list">
                                 <div class="event-type">${event.type} • ${event.date || '01.12'}</div>
                                 <div class="event-title">${event.title}</div>
                                 <div class="event-time">${event.times.join(' ')}</div>
-                                <div class="list-description" id="list-desc-${event.id}">${event.description}</div>
+                                <div class="list-description" id="list-desc-${event.id}">
+                                    ${event.description}
+                                    ${detailsBtn}
+                                </div>
                             </div>
                             <img src="${event.image}" class="event-image-list">
                         </div>
                         <div class="event-card-bottom">
-                            <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(${event.id})">⌄</div>
-                            <div class="bottom-actions">
-                                ${detailsBtn}
-                                <button class="list-add-btn" onclick="openModal('${event.location}', ${event.id})">В МАРШРУТ</button>
-                            </div>
+                            <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(event, ${event.id})">⌄</div>
                         </div>
                     </div>
                 `;
