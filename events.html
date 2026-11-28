@@ -143,11 +143,10 @@
             // Добавляем кнопки зума в правый нижний угол
             L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-            // Подключаем бесплатные тайлы (CartoDB Positron - светлый минималистичный стиль)
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap &copy; CARTO',
-                subdomains: 'abcd',
-                maxZoom: 19
+            // Подключаем официальные бесплатные тайлы OpenStreetMap
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
 
             // Загружаем GeoJSON
