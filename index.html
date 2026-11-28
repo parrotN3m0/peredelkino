@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Переделкино</title>
     
+    <!-- Шрифт -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Стили календаря Flatpickr -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     
-    <!-- Стили Leaflet -->
+    <!-- Стили карты Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     
     <style>
@@ -27,10 +30,11 @@
         .screen {
             position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
             display: none; flex-direction: column; background-color: #fff;
+            transition: opacity 0.3s ease;
         }
         .screen.active { display: flex; }
 
-        /* --- ЭКРАНЫ 1-3 --- */
+        /* --- ЭКРАНЫ 1-3 (Без изменений) --- */
         #screen1 { justify-content: center; align-items: center; cursor: pointer; }
         #screen1 h1 { font-size: 3rem; font-weight: 500; margin-bottom: 10px; }
         #screen1 p { font-size: 1.5rem; }
@@ -40,7 +44,7 @@
         .date-input {
             font-family: 'Oswald', sans-serif; font-size: 1.2rem; padding: 15px;
             width: 100%; max-width: 300px; text-align: center; border: 1px solid #000;
-            outline: none; text-transform: uppercase; margin-bottom: 20px; background: #fff;
+            outline: none; text-transform: uppercase; margin-bottom: 20px;
         }
         .skip-btn { background: none; border: none; font-family: 'Oswald'; font-size: 1rem; color: #666; text-decoration: underline; cursor: pointer; }
         .continue-btn {
@@ -52,9 +56,10 @@
         #screen3 h2 { font-size: 1.8rem; text-transform: uppercase; animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
 
-        /* --- ЭКРАН 4: СОБЫТИЯ --- */
-        #screen4 { display: flex; flex-direction: column; height: 100vh; }
+        /* --- ЭКРАН 4: СОБЫТИЯ (КАРТА) --- */
+        #screen4 { display: flex; flex-direction: column; }
 
+        /* Шапка */
         .header-dates {
             display: flex; justify-content: space-between; align-items: center;
             padding: 20px 20px 10px 20px; border-bottom: 1px solid #000; position: relative;
@@ -67,6 +72,7 @@
             display: flex; justify-content: center; align-items: center; font-weight: bold;
         }
 
+        /* Вкладки и Фильтры */
         .main-tabs { display: flex; justify-content: space-around; padding: 15px 0; border-bottom: 1px solid #000; }
         .main-tab { font-size: 1.1rem; text-transform: uppercase; font-weight: 500; }
         .main-tab.active { color: #f5a623; }
@@ -81,34 +87,51 @@
 
         /* КОНТЕЙНЕР КАРТЫ */
         #map {
-            flex: 1;
+            flex: 1; /* Занимает оставшееся место */
             width: 100%;
-            background-color: #e5e5e5; /* Серый фон, если тайлы не загрузятся */
             z-index: 1;
+            background-color: #f0f0f0;
         }
 
-        /* Маркеры */
+        /* Кастомный стиль для маркеров (кружки) */
         .custom-marker {
             background-color: #fff;
             border: 2px solid #000;
             border-radius: 50%;
             box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: background-color 0.2s;
         }
-        .custom-marker.active { background-color: #f5a623; }
+        .custom-marker.active {
+            background-color: #f5a623; /* Желтый цвет для активных */
+        }
 
-        /* Всплывающее окно */
-        .leaflet-popup-content-wrapper { border-radius: 0; font-family: 'Oswald', sans-serif; }
-        .leaflet-popup-content { margin: 15px; font-size: 0.9rem; line-height: 1.4; }
-        .leaflet-popup-content b { font-size: 1.1rem; display: block; margin-bottom: 5px; text-transform: uppercase; }
+        /* Стили для всплывающего окна (попапа) */
+        .leaflet-popup-content-wrapper {
+            border-radius: 0;
+            font-family: 'Oswald', sans-serif;
+        }
+        .leaflet-popup-content {
+            margin: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .leaflet-popup-content b {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
     </style>
 </head>
 <body>
 
+    <!-- ЭКРАН 1 -->
     <div id="screen1" class="screen active" onclick="goToScreen2()">
         <h1>ПЕРЕДЕЛКИНО</h1>
         <p>ДОБРО ПОЖАЛОВАТЬ!</p>
     </div>
 
+    <!-- ЭКРАН 2 -->
     <div id="screen2" class="screen">
         <h2>ВЫБЕРИТЕ ДАТЫ</h2>
         <input type="text" id="date-picker" class="date-input" placeholder="Нажмите для выбора">
@@ -116,10 +139,12 @@
         <button class="continue-btn" onclick="startLoading()">ПРОДОЛЖИТЬ</button>
     </div>
 
+    <!-- ЭКРАН 3: ЗАГРУЗКА -->
     <div id="screen3" class="screen">
         <h2>ПОИСК СОБЫТИЙ...</h2>
     </div>
 
+    <!-- ЭКРАН 4: СОБЫТИЯ -->
     <div id="screen4" class="screen">
         <div class="header-dates">
             <button class="arrow-btn" onclick="changeDate(-1)">&#10094;</button>
@@ -134,7 +159,7 @@
             <div class="main-tab">ВСЕ</div>
         </div>
 
-        <div class="filters-scroll">
+        <div class="filters-scroll" id="filters-container">
             <button class="filter-btn active" onclick="setFilter(this)">Все</button>
             <button class="filter-btn" onclick="setFilter(this)">История</button>
             <button class="filter-btn" onclick="setFilter(this)">Природа</button>
@@ -142,10 +167,11 @@
             <button class="filter-btn" onclick="setFilter(this)">Музеи</button>
         </div>
 
-        <!-- Контейнер для карты -->
+        <!-- Сюда Leaflet вставит карту -->
         <div id="map"></div>
     </div>
 
+    <!-- ЛОГИКА ПЕРЕХОДОВ -->
     <script>
         function goToScreen2() {
             document.getElementById('screen1').classList.remove('active');
@@ -160,93 +186,94 @@
                 document.getElementById('screen3').classList.remove('active');
                 document.getElementById('screen4').classList.add('active');
                 
-                // Инициализируем карту
+                // ВАЖНО: Инициализируем карту только после того, 
+                // как экран стал видимым, иначе она не прогрузится правильно.
                 initMap(); 
-                
-                // КРИТИЧЕСКИ ВАЖНО: Обновляем размер карты, 
-                // так как она инициализировалась внутри скрытого блока
-                setTimeout(() => {
-                    if (window.myMap) {
-                        window.myMap.invalidateSize();
-                    }
-                }, 100);
-                
             }, 1500);
         }
     </script>
 
+    <!-- КАЛЕНДАРЬ -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
     <script>
         flatpickr("#date-picker", { locale: "ru", mode: "range", dateFormat: "d.m.Y" });
     </script>
 
+    <!-- КАРТА (LEAFLET) -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        // Делаем переменную глобальной, чтобы иметь к ней доступ
-        window.myMap = null; 
+        let map;
         let markersLayer;
 
         function initMap() {
-            if (window.myMap) return; // Если карта уже создана, не дублируем
+            // Если карта уже создана, не создаем её заново
+            if (map) return;
 
-            // 1. Создаем карту
-            window.myMap = L.map('map', { zoomControl: false }).setView([55.658, 37.335], 14);
+            // 1. Инициализация карты (центр на Переделкино)
+            map = L.map('map', {
+                zoomControl: false // Убираем стандартные кнопки зума для чистоты
+            }).setView([55.658, 37.335], 14);
 
-            // 2. Добавляем светлый слой (тайлы)
+            // 2. Добавляем слой карты (светлый минималистичный стиль)
             L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
                 attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
                 maxZoom: 19
-            }).addTo(window.myMap);
+            }).addTo(map);
 
-            markersLayer = L.layerGroup().addTo(window.myMap);
+            // Слой для маркеров, чтобы потом можно было их очищать/фильтровать
+            markersLayer = L.layerGroup().addTo(map);
 
-            // 3. Загружаем geo.json
-            // ВНИМАНИЕ: Если вы открываете файл локально (file://), браузер заблокирует загрузку.
-            // На GitHub Pages все будет работать.
+            // 3. Загружаем данные из файла geo.json
+            // ВАЖНО: Файл geo.json должен лежать в той же папке, что и index.html
             fetch('geo.json')
                 .then(response => {
-                    if (!response.ok) throw new Error('Файл geo.json не найден (Ошибка 404)');
+                    if (!response.ok) throw new Error('Файл geo.json не найден');
                     return response.json();
                 })
                 .then(data => {
                     renderMarkers(data);
                 })
                 .catch(error => {
-                    console.error('Ошибка:', error);
-                    // Показываем ошибку прямо на карте
-                    const errorDiv = document.createElement('div');
-                    errorDiv.style.cssText = 'position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 2px solid red; z-index: 9999; text-align: center; width: 80%;';
-                    errorDiv.innerHTML = `<b>Ошибка загрузки меток!</b><br><br>${error.message}<br><br><small>Убедитесь, что файл geo.json лежит в той же папке. Если вы открываете файл двойным кликом, загрузите проект на GitHub Pages.</small>`;
-                    document.getElementById('map').appendChild(errorDiv);
+                    console.error('Ошибка загрузки карты:', error);
+                    alert('Не удалось загрузить geo.json. Проверьте, что файл лежит рядом с index.html.');
                 });
         }
 
+        // 4. Функция отрисовки маркеров из GeoJSON
         function renderMarkers(geoData) {
+            // Создаем кастомную иконку (кружок, как на вашем макете)
             const customIcon = L.divIcon({
                 className: 'custom-marker',
                 iconSize: [20, 20],
-                iconAnchor: [10, 10]
+                iconAnchor: [10, 10] // Центрируем кружок
             });
 
+            // Проходимся по каждому объекту из файла
             geoData.features.forEach(feature => {
+                // В GeoJSON координаты идут как [Долгота, Широта], 
+                // а Leaflet требует [Широта, Долгота], поэтому меняем местами
                 const lat = feature.geometry.coordinates[1];
                 const lng = feature.geometry.coordinates[0];
+                
                 const props = feature.properties;
 
+                // Создаем маркер
                 const marker = L.marker([lat, lng], { icon: customIcon });
 
+                // Добавляем всплывающее окно с названием и описанием
                 marker.bindPopup(`
                     <b>${props.name}</b>
                     <p>${props.description}</p>
                     <p style="color: #666; margin-top: 5px;"><i>${props.address || ''}</i></p>
                 `);
 
+                // Добавляем маркер на слой
                 markersLayer.addLayer(marker);
             });
         }
 
-        // Даты и фильтры
+        // --- ЛОГИКА ФИЛЬТРОВ И ДАТ (Осталась с прошлого шага) ---
         const dates = ["30.11", "01.12", "02.12", "03.12", "04.12"];
         let currentDateIndex = 1;
 
@@ -260,6 +287,9 @@
         function setFilter(button) {
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
             button.classList.add('active');
+            
+            // В будущем здесь можно добавить логику скрытия маркеров по категориям
+            // (например, если в geo.json добавить свойство "category": "history")
         }
     </script>
 </body>
