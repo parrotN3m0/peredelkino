@@ -76,6 +76,14 @@
             display: block;
         }
         
+        /* Заголовок дня в итоговом списке */
+        .day-header-final {
+            font-weight: bold;
+            font-size: 1rem;
+            margin: 15px 0 10px 0;
+            padding-left: 15px;
+        }
+
         /* Таймлайн в списке */
         .timeline {
             padding: 20px;
@@ -141,7 +149,7 @@
         /* Карточки в списке */
         .final-card-list {
             padding: 15px;
-            padding-bottom: 20px;
+            padding-bottom: 40px;
         }
         .final-card {
             display: flex;
@@ -150,6 +158,13 @@
             border-bottom: 1px solid #eee;
             padding-bottom: 15px;
             position: relative;
+            transition: border-color 0.3s;
+        }
+        /* Красная рамка для конфликтующих карточек */
+        .final-card.conflict-card {
+            border: 2px solid #e74c3c;
+            padding: 10px;
+            border-radius: 6px;
         }
         .final-card-info {
             flex: 1;
@@ -176,10 +191,11 @@
             width: 100px;
             height: 80px;
             object-fit: cover;
+            border-radius: 4px;
         }
         .remove-final-btn {
             position: absolute;
-            top: 0; right: 0;
+            top: 5px; right: 5px;
             background: #333;
             color: white;
             border: none;
@@ -203,6 +219,17 @@
             text-decoration: underline;
         }
         
+        /* Оранжевое предупреждение о конфликте */
+        .final-conflict-warning {
+            color: #f39c12;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
         /* Карта в итоговом маршруте */
         #final-map {
             width: 100%;
@@ -210,7 +237,7 @@
             min-height: 400px;
         }
         
-        /* Старые стили для карточек в списке */
+        /* Старые стили */
         .event-card-list { cursor: pointer; transition: background-color 0.2s; border: 1px solid transparent; }
         .event-card-list.selected { border: 2px solid #f39c12; background-color: #fff9f0; }
         .list-description { display: none; font-size: 0.85rem; color: #555; margin-top: 10px; line-height: 1.4; }
@@ -345,7 +372,6 @@
         <div id="final-tab-list" class="final-content" style="position: relative; background: #fff;">
             <!-- Таймлайн -->
             <div class="timeline" id="final-timeline"></div>
-            
             <!-- Карточки -->
             <div class="final-card-list" id="final-cards"></div>
         </div>
@@ -878,44 +904,87 @@
             timelineContainer.innerHTML = '';
             cardsContainer.innerHTML = '';
 
-            myRoute.forEach((event, index) => {
-                let walkTimeHTML = '';
-                if (index < myRoute.length - 1) {
-                    const walkMins = Math.floor(Math.random() * 12) + 3; 
-                    walkTimeHTML = `<div class="walk-time">${walkMins} мин</div>`;
+            let currentDate = null;
+            let currentTime = null;
+            let group = [];
+
+            // Функция для отрисовки группы событий (одного времени)
+            const flushGroup = () => {
+                if (group.length === 0) return;
+                const isConflict = group.length > 1;
+
+                // Если конфликт, выводим предупреждение
+                if (isConflict) {
+                    const warningHTML = `<div class="final-conflict-warning">${group.length} СОБЫТИЯ В ОДНО ВРЕМЯ – ВЫБЕРИТЕ ОДНО</div>`;
+                    timelineContainer.innerHTML += warningHTML;
+                    cardsContainer.innerHTML += warningHTML;
                 }
 
-                timelineContainer.innerHTML += `
-                    <div class="timeline-item">
-                        <div class="timeline-time">${event.selectedTime}</div>
-                        <div class="timeline-content">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-title">${event.title}</div>
-                            ${walkTimeHTML}
-                        </div>
-                    </div>
-                `;
-            });
+                group.forEach(event => {
+                    // 1. Отрисовка таймлайна
+                    let walkTimeHTML = '';
+                    // Время в пути только если это не последнее событие и нет конфликта
+                    if (!isConflict && myRoute.indexOf(event) < myRoute.length - 1) {
+                        const walkMins = Math.floor(Math.random() * 12) + 3; 
+                        walkTimeHTML = `<div class="walk-time">${walkMins} мин</div>`;
+                    }
 
-            myRoute.forEach((event, index) => {
-                // Проверяем наличие ссылки
-                const detailsBtn = event.detail_link 
-                    ? `<a href="${event.detail_link}" target="_blank" class="final-details-link">ПОДРОБНЕЕ НА САЙТЕ</a>` 
-                    : '';
-
-                cardsContainer.innerHTML += `
-                    <div class="final-card">
-                        <div class="final-card-info">
-                            <div class="final-card-type">${event.type}</div>
-                            <div class="final-card-title">${event.title}</div>
-                            <div class="final-card-time">${event.selectedTime}</div>
-                            ${detailsBtn}
+                    timelineContainer.innerHTML += `
+                        <div class="timeline-item ${isConflict ? 'conflict-card' : ''}" style="${isConflict ? 'padding:10px; border:1px solid #e74c3c; border-radius:6px; margin-bottom:10px;' : ''}">
+                            <div class="timeline-time">${event.selectedTime}</div>
+                            <div class="timeline-content">
+                                <div class="timeline-dot" style="${isConflict ? 'background:#e74c3c;' : ''}"></div>
+                                <div class="timeline-title">${event.title}</div>
+                                ${walkTimeHTML}
+                            </div>
                         </div>
-                        <img src="${event.image}" class="final-card-img">
-                        <button class="remove-final-btn" onclick="removeFromRoute(${event.id}, '${event.selectedTime}', '${event.date}')">×</button>
-                    </div>
-                `;
+                    `;
+
+                    // 2. Отрисовка карточки в списке
+                    const detailsBtn = event.detail_link 
+                        ? `<a href="${event.detail_link}" target="_blank" class="final-details-link">ПОДРОБНЕЕ НА САЙТЕ</a>` 
+                        : '';
+
+                    cardsContainer.innerHTML += `
+                        <div class="final-card ${isConflict ? 'conflict-card' : ''}">
+                            <div class="final-card-info">
+                                <div class="final-card-type">${event.type}</div>
+                                <div class="final-card-title">${event.title}</div>
+                                <div class="final-card-time">${event.selectedTime}</div>
+                                ${detailsBtn}
+                            </div>
+                            <img src="${event.image}" class="final-card-img">
+                            <button class="remove-final-btn" onclick="removeFromRoute(${event.id}, '${event.selectedTime}', '${event.date}')">×</button>
+                        </div>
+                    `;
+                });
+                group = [];
+            };
+
+            // Проходим по отсортированному маршруту
+            myRoute.forEach(event => {
+                // Если дата сменилась — выводим заголовок и сбрасываем группу
+                if (event.date !== currentDate) {
+                    flushGroup();
+                    currentDate = event.date;
+                    currentTime = null;
+                    
+                    const dateHTML = `<div class="day-header-final">${currentDate}</div>`;
+                    timelineContainer.innerHTML += dateHTML;
+                    cardsContainer.innerHTML += dateHTML;
+                }
+
+                // Если время сменилось — сбрасываем группу
+                if (event.selectedTime !== currentTime) {
+                    flushGroup();
+                    currentTime = event.selectedTime;
+                }
+                
+                // Добавляем в текущую группу
+                group.push(event);
             });
+            // Сбрасываем последнюю группу
+            flushGroup();
         }
 
         loadData();
