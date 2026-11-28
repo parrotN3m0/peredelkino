@@ -10,10 +10,11 @@
 <body>
 
     <div class="app-container">
+        <!-- ШАПКА С РЕДАКТИРУЕМЫМИ ПОЛЯМИ -->
         <div class="app-header">
-            <div id="header-dates">01.12 - 03.12</div>
+            <input type="text" id="header-dates" class="header-input" value="01.12 - 03.12">
             <div class="logo">ПЕРЕДЕЛКИНО</div>
-            <div>14:00-18:00</div>
+            <input type="text" id="header-times" class="header-input" value="14:00-18:00">
         </div>
 
         <div class="tabs">
@@ -104,6 +105,9 @@
         </div>
     </div>
 
+    <!-- Плавающая кнопка перехода к маршруту -->
+    <button class="floating-route-btn" onclick="scrollToRoute()">МОЙ МАРШРУТ</button>
+
     <!-- МОДАЛЬНОЕ ОКНО -->
     <div class="modal-overlay" id="map-modal">
         <div class="modal-content">
@@ -111,6 +115,9 @@
                 <span class="modal-header-title" id="modal-location-title">ЛОКАЦИЯ</span>
                 <button class="modal-close" onclick="closeModal()">×</button>
             </div>
+            <!-- Вкладки с датами -->
+            <div class="modal-date-tabs" id="modal-date-tabs"></div>
+            
             <div class="modal-body" id="modal-events-list"></div>
             <div class="modal-footer" id="modal-footer">
                 <button class="add-btn" id="modal-add-btn" onclick="addSelectedToRoute()" disabled>ДОБАВИТЬ ВЫБРАННЫЕ</button>
@@ -120,27 +127,47 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('dates')) document.getElementById('header-dates').innerText = urlParams.get('dates');
-
         let allEvents = [];
         let myRoute = []; 
         let map;
-        let currentModalEvents = [];
-        let modalSelections = {}; 
+        let currentModalLocation = "";
+        let currentModalDate = "";
+        let modalSelections = {}; // { eventId: { time: "12:00", date: "01.12" } }
         let geoJsonData = null;
         let activeInterests = new Set();
 
+        // Тестовые данные с датами
+        const fallbackEvents = [
+            { "id": 1, "date": "01.12", "title": "Первая дача. Выставка «Ход коня»", "description": "«Первая дача» — это музейный дом, открывшийся после комплексной реставрации исторического коттеджа на территории Дома творчества.", "location": "Первая дача", "type": "ВЫСТАВКА", "times": ["11:30", "13:30", "15:30", "17:30"], "tags": ["искусство", "история", "книги"], "image": "https://images.unsplash.com/photo-1543637005-4d639a4e16de?auto=format&fit=crop&q=80&w=400&h=300" },
+            { "id": 2, "date": "01.12", "title": "Прогулка по старому Переделкину", "description": "Каждые выходные мы проводим экскурсии по городку писателей Переделкино. Наши гиды рассказывают о том, как появился поселок и как здесь жили писатели.", "location": "Дом писателей", "type": "ЭКСКУРСИЯ", "times": ["13:00", "15:00"], "tags": ["прогулки", "история", "с друзьями"], "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=400&h=300" },
+            { "id": 3, "date": "02.12", "title": "Кабинет редкостей. Другой мир", "description": "В библиотеке Дома творчества есть секретная дверь, за которой хранятся старинные, редкие и курьёзные вещи.", "location": "Кабинет редкостей", "type": "СПЕКТАКЛЬ", "times": ["14:00", "16:00"], "tags": ["искусство", "книги", "узнать новое"], "image": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&q=80&w=400&h=300" },
+            { "id": 4, "date": "02.12", "title": "Мастерская линогравюры", "description": "На цокольном этаже Дома творчества располагается мастерская. Под руководством художников можно освоить техники печатной графики.", "location": "Дом творчества", "type": "МАСТЕР-КЛАСС", "times": ["12:00", "15:00"], "tags": ["мастер-классы", "искусство", "с детьми"], "image": "https://images.unsplash.com/photo-1579762715118-a6f1d4b934f1?auto=format&fit=crop&q=80&w=400&h=300" },
+            { "id": 5, "date": "03.12", "title": "Встреча с Хван Согёном", "description": "Встреча с современным классиком корейской литературы.", "location": "Зимний сад", "type": "ВСТРЕЧА", "times": ["19:00"], "tags": ["книги", "искусство", "узнать новое"], "image": "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&q=80&w=400&h=300" },
+            { "id": 6, "date": "03.12", "title": "Прогулка по старому Переделкину", "description": "Каждые выходные мы проводим экскурсии по городку писателей Переделкино.", "location": "Дом писателей", "type": "ЭКСКУРСИЯ", "times": ["13:00"], "tags": ["прогулки", "история"], "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=400&h=300" }
+        ];
+
+        const fallbackGeo = {
+            "type": "FeatureCollection",
+            "features": [
+                { "type": "Feature", "geometry": { "coordinates": [37.333485, 55.657992], "type": "Point" }, "properties": { "iconCaption": "Первая дача", "description": "Музейный дом, открывшийся после реставрации исторического коттеджа." } },
+                { "type": "Feature", "geometry": { "coordinates": [37.333882, 55.656973], "type": "Point" }, "properties": { "iconCaption": "Дом писателей", "description": "Главный корпус Дома творчества. Здесь проходят основные лекции, встречи и концерты." } },
+                { "type": "Feature", "geometry": { "coordinates": [37.334236, 55.657288], "type": "Point" }, "properties": { "iconCaption": "Кабинет редкостей", "description": "Таинственное пространство с архивными материалами и старинными вещами." } },
+                { "type": "Feature", "geometry": { "coordinates": [37.332000, 55.656000], "type": "Point" }, "properties": { "iconCaption": "Дом творчества", "description": "Комплекс зданий для проживания и работы писателей." } },
+                { "type": "Feature", "geometry": { "coordinates": [37.335000, 55.658000], "type": "Point" }, "properties": { "iconCaption": "Зимний сад", "description": "Оранжерея с экзотическими растениями." } },
+                { "type": "Feature", "geometry": { "coordinates": [37.333973, 55.656735], "type": "Point" }, "properties": { "iconCaption": "Бар-буфет", "description": "Уютное кафе на территории Дома творчества." } }
+            ]
+        };
+
         async function loadData() {
             try {
-                // Загружаем n_events.json вместо events.json
-                const responseEvents = await fetch('events.json');
+                const responseEvents = await fetch('n_events.json');
                 allEvents = await responseEvents.json();
                 const responseGeo = await fetch('map-data.geojson');
                 geoJsonData = await responseGeo.json();
             } catch (e) {
-                console.error("Ошибка загрузки данных:", e);
-                alert("Не удалось загрузить данные. Проверьте консоль.");
+                console.log("Используются встроенные данные.");
+                allEvents = fallbackEvents;
+                geoJsonData = fallbackGeo;
             }
             initMap();
             renderTags();
@@ -151,7 +178,7 @@
 
         function initMap() {
             if (map) return;
-            map = L.map('map', { zoomControl: false }).setView([55.658, 37.333], 15);
+            map = L.map('map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
             L.control.zoom({ position: 'bottomright' }).addTo(map);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 
@@ -170,26 +197,66 @@
             setTimeout(() => { map.invalidateSize(); }, 200);
         }
 
+        // --- МОДАЛЬНОЕ ОКНО С ВЫБОРОМ ДАТ ---
         function openModal(locationName, preselectEventId = null) {
             modalSelections = {}; 
+            currentModalLocation = locationName;
             document.getElementById('modal-location-title').innerText = locationName;
             
-            // Ищем события для этой локации
-            currentModalEvents = allEvents.filter(e => e.location === locationName);
+            const locationEvents = allEvents.filter(e => e.location === locationName);
+            
+            // Находим все уникальные даты для этой локации
+            const uniqueDates = [...new Set(locationEvents.map(e => e.date || "01.12"))].sort();
+            
+            const dateTabsContainer = document.getElementById('modal-date-tabs');
+            dateTabsContainer.innerHTML = '';
+            
+            if (uniqueDates.length === 0) {
+                // Локация без событий
+                dateTabsContainer.style.display = 'none';
+                renderModalContent(locationName, null, preselectEventId);
+            } else {
+                dateTabsContainer.style.display = 'flex';
+                currentModalDate = uniqueDates[0]; // По умолчанию первая дата
+                
+                uniqueDates.forEach(date => {
+                    const btn = document.createElement('button');
+                    btn.className = `modal-date-btn ${date === currentModalDate ? 'active' : ''}`;
+                    btn.innerText = date;
+                    btn.onclick = () => {
+                        currentModalDate = date;
+                        document.querySelectorAll('.modal-date-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        renderModalContent(locationName, date, preselectEventId);
+                    };
+                    dateTabsContainer.appendChild(btn);
+                });
+                
+                renderModalContent(locationName, currentModalDate, preselectEventId);
+            }
+            
+            updateModalButton();
+            document.getElementById('map-modal').classList.add('active');
+        }
+
+        function renderModalContent(locationName, date, preselectEventId) {
             const container = document.getElementById('modal-events-list');
             const footer = document.getElementById('modal-footer');
             container.innerHTML = '';
 
+            let currentModalEvents = allEvents.filter(e => e.location === locationName);
+            
+            if (date) {
+                currentModalEvents = currentModalEvents.filter(e => (e.date || "01.12") === date);
+            }
+
             if (currentModalEvents.length === 0) {
-                // ЕСЛИ СОБЫТИЙ НЕТ - БЕРЕМ ОПИСАНИЕ ИЗ GEOJSON
                 const feature = geoJsonData.features.find(f => f.properties.iconCaption === locationName);
                 const desc = feature && feature.properties.description ? feature.properties.description : "Описание этой локации скоро появится.";
-                
-                container.innerHTML = `<div class="geo-description" style="font-size: 1rem; line-height: 1.5; color: #333;">${desc}</div>`;
-                footer.style.display = 'none'; // Прячем кнопку добавления в маршрут
+                container.innerHTML = `<div class="geo-description" style="font-size: 1rem; line-height: 1.5; color: #333; padding: 10px;">${desc}</div>`;
+                footer.style.display = 'none'; 
             } else {
-                // ЕСЛИ СОБЫТИЯ ЕСТЬ - РЕНДЕРИМ ИХ
-                footer.style.display = 'block'; // Показываем кнопку
+                footer.style.display = 'block'; 
                 
                 currentModalEvents.forEach(event => {
                     let timeHTML = `<div class="time-options" id="times-${event.id}">`;
@@ -198,10 +265,14 @@
                     });
                     timeHTML += `</div>`;
 
+                    // Проверяем, было ли это событие уже выбрано (если переключили дату)
+                    const isSelected = modalSelections[event.id] !== undefined;
+                    const selectedTime = isSelected ? modalSelections[event.id].time : null;
+
                     container.innerHTML += `
-                        <div class="modal-card" id="card-${event.id}">
-                            <div class="modal-card-checkbox" onclick="toggleCardSelection(${event.id})"></div>
-                            <div class="modal-event-info" onclick="toggleCardSelection(${event.id})">
+                        <div class="modal-card ${isSelected ? 'selected' : ''}" id="card-${event.id}">
+                            <div class="modal-card-checkbox" onclick="toggleCardSelection(${event.id}, '${date}')"></div>
+                            <div class="modal-event-info" onclick="toggleCardSelection(${event.id}, '${date}')">
                                 <div class="modal-event-type">${event.type}</div>
                                 <div class="modal-event-title">${event.title}</div>
                                 ${timeHTML}
@@ -214,24 +285,33 @@
                         </div>
                     `;
 
-                    if (event.id === preselectEventId || event.times.length === 1) {
-                        const autoTime = event.times.length === 1 ? event.times[0] : null;
-                        if (autoTime) {
-                            modalSelections[event.id] = autoTime;
-                            document.getElementById(`card-${event.id}`).classList.add('selected');
-                            setTimeout(() => {
-                                const timeBtn = document.querySelector(`#times-${event.id} .time-btn`);
-                                if(timeBtn) timeBtn.classList.add('selected');
-                            }, 10);
-                        } else {
-                            modalSelections[event.id] = null;
-                            document.getElementById(`card-${event.id}`).classList.add('selected');
+                    // Логика автовыбора (если время одно, или передали ID)
+                    if (!isSelected) {
+                        if (event.id === preselectEventId || event.times.length === 1) {
+                            const autoTime = event.times.length === 1 ? event.times[0] : null;
+                            if (autoTime) {
+                                modalSelections[event.id] = { time: autoTime, date: date };
+                                document.getElementById(`card-${event.id}`).classList.add('selected');
+                                setTimeout(() => {
+                                    const timeBtn = document.querySelector(`#times-${event.id} .time-btn`);
+                                    if(timeBtn) timeBtn.classList.add('selected');
+                                }, 10);
+                            } else {
+                                modalSelections[event.id] = { time: null, date: date };
+                                document.getElementById(`card-${event.id}`).classList.add('selected');
+                            }
                         }
+                    } else {
+                        // Восстанавливаем выбранное время, если переключили вкладку дат
+                        setTimeout(() => {
+                            const timeBtns = document.querySelectorAll(`#times-${event.id} .time-btn`);
+                            timeBtns.forEach(btn => {
+                                if (btn.innerText === selectedTime) btn.classList.add('selected');
+                            });
+                        }, 10);
                     }
                 });
-                updateModalButton();
             }
-            document.getElementById('map-modal').classList.add('active');
         }
 
         function closeModal() { document.getElementById('map-modal').classList.remove('active'); }
@@ -242,14 +322,14 @@
             document.getElementById(`icon-${id}`).classList.toggle('active');
         }
 
-        function toggleCardSelection(id) {
+        function toggleCardSelection(id, date) {
             const card = document.getElementById(`card-${id}`);
             if (modalSelections[id]) {
                 delete modalSelections[id];
                 card.classList.remove('selected');
                 document.querySelectorAll(`#times-${id} .time-btn`).forEach(b => b.classList.remove('selected'));
             } else {
-                modalSelections[id] = null; 
+                modalSelections[id] = { time: null, date: date }; 
                 card.classList.add('selected');
             }
             updateModalButton();
@@ -257,12 +337,12 @@
 
         function selectTime(e, eventId, time) {
             e.stopPropagation();
-            if (!modalSelections.hasOwnProperty(eventId) || !modalSelections[eventId]) {
-                 if(!modalSelections.hasOwnProperty(eventId)) toggleCardSelection(eventId);
+            if (!modalSelections.hasOwnProperty(eventId)) {
+                toggleCardSelection(eventId, currentModalDate);
             }
             document.querySelectorAll(`#times-${eventId} .time-btn`).forEach(b => b.classList.remove('selected'));
             e.target.classList.add('selected');
-            modalSelections[eventId] = time; 
+            modalSelections[eventId].time = time; 
             updateModalButton();
         }
 
@@ -274,7 +354,7 @@
                 btn.innerText = "ВЫБЕРИТЕ СОБЫТИЯ";
                 return;
             }
-            const allHaveTime = keys.every(id => modalSelections[id] !== null);
+            const allHaveTime = keys.every(id => modalSelections[id].time !== null);
             if (allHaveTime) {
                 btn.disabled = false;
                 btn.innerText = `ДОБАВИТЬ (${keys.length})`;
@@ -286,17 +366,19 @@
 
         function addSelectedToRoute() {
             Object.keys(modalSelections).forEach(id => {
-                const event = currentModalEvents.find(e => e.id == id);
-                const time = modalSelections[id];
-                const isExist = myRoute.find(r => r.id == id && r.selectedTime === time);
+                const event = allEvents.find(e => e.id == id);
+                const selection = modalSelections[id];
+                
+                const isExist = myRoute.find(r => r.id == id && r.selectedTime === selection.time && r.date === selection.date);
                 if (!isExist) {
-                    myRoute.push({ ...event, selectedTime: time });
+                    myRoute.push({ ...event, selectedTime: selection.time, date: selection.date });
                 }
             });
             renderRoute();
             closeModal();
         }
 
+        // --- РЕНДЕР МАРШРУТА ---
         function renderRoute() {
             const routeContainers = document.querySelectorAll('.route-list');
             routeContainers.forEach(container => {
@@ -305,8 +387,14 @@
                     container.innerHTML = `<div style="text-align:center; color:#999; font-size: 0.9rem; padding: 10px;">Выберите события из списка или на карте</div>`;
                     return;
                 }
-                myRoute.sort((a, b) => a.selectedTime.localeCompare(b.selectedTime));
-                let currentTime = null;
+                
+                // Сортировка по дате, затем по времени
+                myRoute.sort((a, b) => {
+                    if (a.date !== b.date) return a.date.localeCompare(b.date);
+                    return a.selectedTime.localeCompare(b.selectedTime);
+                });
+
+                let currentKey = null;
                 let timeGroup = [];
 
                 const renderGroup = (group) => {
@@ -316,11 +404,11 @@
                     group.forEach(event => {
                         container.innerHTML += `
                             <div class="event-card ${group.length > 1 ? 'conflict-card' : ''}">
-                                <button class="remove-btn" onclick="removeFromRoute(${event.id}, '${event.selectedTime}')">×</button>
+                                <button class="remove-btn" onclick="removeFromRoute(${event.id}, '${event.selectedTime}', '${event.date}')">×</button>
                                 <div class="event-info">
                                     <div class="event-type" style="font-size: 0.7rem; color: #888;">${event.type || ''}</div>
                                     <div class="event-title">${event.title}</div>
-                                    <div class="event-time">${event.selectedTime}</div>
+                                    <div class="event-time">${event.date} | ${event.selectedTime}</div>
                                 </div>
                                 <img src="${event.image}" class="event-image">
                             </div>
@@ -329,9 +417,10 @@
                 };
 
                 myRoute.forEach(event => {
-                    if (currentTime !== event.selectedTime) {
+                    const key = `${event.date}_${event.selectedTime}`;
+                    if (currentKey !== key) {
                         if (timeGroup.length > 0) renderGroup(timeGroup);
-                        currentTime = event.selectedTime;
+                        currentKey = key;
                         timeGroup = [event];
                     } else {
                         timeGroup.push(event);
@@ -341,11 +430,12 @@
             });
         }
 
-        function removeFromRoute(id, time) {
-            myRoute = myRoute.filter(e => !(e.id === id && e.selectedTime === time));
+        function removeFromRoute(id, time, date) {
+            myRoute = myRoute.filter(e => !(e.id === id && e.selectedTime === time && e.date === date));
             renderRoute();
         }
 
+        // --- СПИСКИ И ФИЛЬТРЫ ---
         function renderTags() {
             const tags = new Set();
             allEvents.forEach(e => { if(e.tags) e.tags.forEach(t => tags.add(t)); });
@@ -366,7 +456,7 @@
                     <div class="event-card-list">
                         <div class="event-card-top">
                             <div class="event-info-list">
-                                <div class="event-type">${event.type}</div>
+                                <div class="event-type">${event.type} • ${event.date || '01.12'}</div>
                                 <div class="event-title">${event.title}</div>
                                 <div class="event-time">${event.times.join(' ')}</div>
                                 <div class="list-description" id="list-desc-${event.id}">${event.description}</div>
@@ -426,7 +516,7 @@
                     <div class="event-card-list">
                         <div class="event-card-top">
                             <div class="event-info-list">
-                                <div class="event-type">${event.type}</div>
+                                <div class="event-type">${event.type} • ${event.date || '01.12'}</div>
                                 <div class="event-title">${event.title}</div>
                                 <div class="event-time">${event.times.join(' ')}</div>
                                 <div class="list-description" id="list-desc-${event.id}">${event.description}</div>
@@ -445,9 +535,18 @@
             });
         }
 
+        // --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
         function scrollToTop() {
             const activeTab = document.querySelector('.tab-content.active');
             if(activeTab) activeTab.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToRoute() {
+            const activeTab = document.querySelector('.tab-content.active');
+            const routeSection = activeTab.querySelector('.route-section');
+            if (routeSection) {
+                routeSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
         }
 
         function switchTab(tabId, btnElement) {
