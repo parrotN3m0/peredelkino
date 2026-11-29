@@ -14,7 +14,10 @@
     <div class="app-container">
         <div class="app-header">
             <button class="header-input" id="header-dates" onclick="openDatePicker()">ВСЕ ДАТЫ</button>
-            <div class="logo" id="main-title">ПЕРЕДЕЛКИНО</div>
+            <div class="logo" id="main-title">
+    <img src="logo1.png" alt="ПЕРЕДЕЛКИНО">
+</div>
+
             <button class="header-input" id="header-times" onclick="openTimePicker()">ВЕСЬ ДЕНЬ</button>
         </div>
 
@@ -33,6 +36,7 @@
                 <div class="route-list" id="route-list-map"></div>
             </div>
         </div>
+
 
         <div id="tab-interests" class="tab-content">
             <div style="text-align: center; font-family: var(--font-heading); font-weight:700; margin: 15px 0 10px; font-size: 1.2rem;">СОБЕРИ ПЕРСОНАЛЬНЫЙ МАРШРУТ</div>
@@ -540,11 +544,8 @@
             else tb.textContent = `${startTimeFilter}-${endTimeFilter}`;
         }
         function updateTitle() {
-            const t = document.getElementById('main-title');
-            if (!selectedDateStart && !selectedDateEnd) t.innerText = 'ПЕРЕДЕЛКИНО';
-            else if (selectedDateStart === selectedDateEnd) t.innerText = `СОБЫТИЯ ${selectedDateStart}`;
-            else t.innerText = `СОБЫТИЯ ${selectedDateStart}–${selectedDateEnd}`;
-        }
+    // Заголовок всегда остаётся логотипом, при фильтрации по датам не меняется
+}
 
         // ---------- ФИЛЬТРАЦИЯ ----------
         function getFilteredEvents() {
@@ -700,11 +701,8 @@
         // ---------- КАРТА ----------
         function initMap() {
             if (map) return;
-            map = L.map('map', {
-                zoomControl: false,
-                attributionControl: true
-            }).setView([55.6578, 37.3305], 14);
-            L.control.zoom({ position: 'topright' }).addTo(map);
+            map = L.map('map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
             setTimeout(() => { map.invalidateSize(); }, 200);
         }
@@ -1192,11 +1190,8 @@
 
         function buildFinalMap() {
             if (finalMap) finalMap.remove();
-            finalMap = L.map('final-map', {
-                zoomControl: false,
-                attributionControl: true
-            }).setView([55.6578, 37.3305], 14);
-            L.control.zoom({ position: 'topright' }).addTo(finalMap);
+            finalMap = L.map('final-map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
+            L.control.zoom({ position: 'bottomright' }).addTo(finalMap);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(finalMap);
 
             let routeCoords = [];

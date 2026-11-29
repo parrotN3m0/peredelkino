@@ -28,8 +28,21 @@ body { margin: 0; font-family: var(--font-body); background: #f5f5f5; color: var
 .app-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; background: #fff; gap: 8px; }
 .header-input { border: 1px solid #ddd; background: #fff; padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; text-align: center; min-width: 100px; max-width: 140px; outline: none; cursor: pointer; font-family: var(--font-body); color: var(--color-text); -webkit-appearance: none; appearance: none; white-space: nowrap; }
 .header-input:active { background: #f5f5f5; }
-.logo { font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem; letter-spacing: 1px; text-align: center; flex: 1; text-transform: uppercase; }
-
+.logo {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 8px;
+    min-height: 40px;
+}
+.logo img {
+    max-height: 38px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+}
 /* Табы */
 .tabs { display: flex; justify-content: space-around; border-bottom: 1px solid #eee; background: #fff; }
 .tab-btn { flex: 1; padding: 15px 0; background: none; border: none; font-family: var(--font-heading); font-weight: 500; font-size: 1rem; color: var(--color-text); cursor: pointer; text-transform: uppercase; position: relative; letter-spacing: 0.5px; }
@@ -430,38 +443,47 @@ body { margin: 0; font-family: var(--font-body); background: #f5f5f5; color: var
 .walk-line-inner { width: 1px; background: #ddd; height: 100%; position: absolute; top: 0; bottom: 0; z-index: 1; }
 .walk-badge { background: #fff; z-index: 2; padding: 4px 0; font-size: 0.75rem; font-weight: 500; color: var(--color-text); margin: auto 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 
-/* ============ КОНФЛИКТЫ ============ */
-/* Новый стиль для конфликта (по референсу) */
-.conflict-notice { 
-    background-color: #f5f5f5; 
-    color: #e74c3c; 
-    padding: 12px 15px; 
-    border-radius: 8px; 
-    font-size: 0.75rem; 
-    font-weight: bold; 
-    text-align: center; 
-    text-transform: uppercase; 
-    margin-bottom: 10px;
+/* ===== КОНФЛИКТ ВРЕМЕННЫХ ОКОН (переопределение) ===== */
+.conflict-notice {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f39c12;
+    color: #7c2d12;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0 0 12px 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    text-transform: none;
 }
 .conflict-notice .accept-btn {
-    background: #000; color: #fff; border: none; padding: 6px 10px;
-    border-radius: 4px; font-size: 0.65rem; cursor: pointer; text-transform: uppercase;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-family: var(--font-body);
 }
-.conflict-notice.accepted { background-color: #eaf6ea; color: #2e7d32; }
+.conflict-notice .accept-btn:hover { background: #333; }
 
-.conflict-item { border: 1px solid #f0c0c0; background: #fff7f7; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-.conflict-item-title { font-size: 0.72rem; font-weight: bold; color: #e74c3c; text-transform: uppercase; margin-bottom: 8px; }
-.conflict-item-row { font-size: 0.85rem; margin-bottom: 8px; color: #333; line-height: 1.35; }
-.conflict-hint { font-size: 0.8rem; color: #666; line-height: 1.4; }
-.conflict-btn { padding: 8px 12px; border: none; border-radius: 4px; font-weight: bold; font-size: 0.72rem; text-transform: uppercase; cursor: pointer; font-family: var(--font-body); }
-.conflict-btn.accept { background: #333; color: #fff; }
-
-#final-map { width: 100%; height: 100%; min-height: 400px; background: #e5e3df; }
-.custom-div-icon { background: transparent; border: none; }
-.walk-label { background: transparent; border: none; }
+.conflict-notice.accepted {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left-color: #22c55e;
+    color: #166534;
+}
 /* --- ЛОКАЛЬНЫЕ ШРИФТЫ --- */
 @font-face {
     font-family: 'Stratos';
@@ -687,66 +709,22 @@ body { margin: 0; font-family: var(--font-body); background: #f5f5f5; color: var
 .walk-line-inner { width: 1px; background: #ddd; height: 100%; position: absolute; top: 0; bottom: 0; z-index: 1; }
 .walk-badge { background: #fff; z-index: 2; padding: 4px 0; font-size: 0.75rem; font-weight: 500; color: var(--color-text); margin: auto 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 
-/* ============ КОНФЛИКТЫ ============ */
-.conflict-notice { 
-    background-color: #f5f5f5; 
-    color: #e74c3c; 
-    padding: 12px 15px; 
-    border-radius: 8px; 
-    font-size: 0.75rem; 
-    font-weight: bold; 
-    text-align: center; 
-    text-transform: uppercase; 
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.conflict-notice .accept-btn {
-    background: #000; color: #fff; border: none; padding: 6px 10px;
-    border-radius: 4px; font-size: 0.65rem; cursor: pointer; text-transform: uppercase;
-}
-.conflict-notice.accepted { background-color: #eaf6ea; color: #2e7d32; }
-
-.conflict-item { border: 1px solid #f0c0c0; background: #fff7f7; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-.conflict-item-title { font-size: 0.72rem; font-weight: bold; color: #e74c3c; text-transform: uppercase; margin-bottom: 8px; }
-.conflict-item-row { font-size: 0.85rem; margin-bottom: 8px; color: #333; line-height: 1.35; }
-.conflict-hint { font-size: 0.8rem; color: #666; line-height: 1.4; }
-.conflict-btn { padding: 8px 12px; border: none; border-radius: 4px; font-weight: bold; font-size: 0.72rem; text-transform: uppercase; cursor: pointer; font-family: var(--font-body); }
-.conflict-btn.accept { background: #333; color: #fff; }
-
-#final-map { width: 100%; height: 100%; min-height: 400px; background: #e5e3df; }
-.custom-div-icon { background: transparent; border: none; }
-.walk-label { background: transparent; border: none; }
-
-/* --- ДОРАБОТКА КАРТЫ: скрываем нижнюю полосу карты --- */
-.map-container::after,
-#final-tab-map::after {
-    content: "";
+.map-container::after {
+    content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 30px;
-    background: #fff;
-    z-index: 700;
+    inset: 0;
+    border: 8px solid #ffffff;
+    border-radius: 18px;
     pointer-events: none;
+    z-index: 1000;
 }
 
-/* Атрибуция OpenStreetMap остаётся видимой, но не занимает нижнюю полосу. */
-.leaflet-control-attribution {
-    top: 0;
-    bottom: auto !important;
-    left: 0;
-    right: auto !important;
-    max-width: calc(100% - 90px);
-    font-size: 9px;
+/* Обрезаем карту по тому же радиусу */
+#map {
+    clip-path: inset(0 round 18px);
 }
 
-/* Элементы интерфейса используют те же локальные гарнитуры. */
-button,
-input,
-select,
-textarea {
-    font-family: inherit;
+/* Отодвигаем кнопки зума от края, чтобы их не срезало */
+.leaflet-control-zoom {
+    margin: 20px !important;
 }
