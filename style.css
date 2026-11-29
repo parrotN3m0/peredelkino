@@ -738,3 +738,14 @@ body { margin: 0; font-family: var(--font-body); background: #f5f5f5; color: var
     display: block;
     margin: 0 auto 20px auto;
 }
+
+/* Рамка поверх обеих карт */
+.map-container::after,
+#final-tab-map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 8px solid #ffffff;
+    pointer-events: none;
+    z-index: 1000;
+}
