@@ -308,9 +308,7 @@
             <div id="final-map"></div>
         </div>
         <div id="final-tab-list" class="final-content" style="position: relative; background: #fff;">
-            <div class="final-timeline-container" id="final-timeline-container">
-                <!-- Список будет генерироваться здесь -->
-            </div>
+            <div class="final-timeline-container" id="final-timeline-container"></div>
         </div>
     </div>
 
@@ -370,7 +368,28 @@
                 console.log("events.json недоступен, fallback", e);
                 rawEvents = fallbackEvents;
             }
+            
             allEvents = rawEvents.map(normalizeEvent).filter(ev => !!geoById[ev.geo_id]);
+
+            // ДОБАВЛЯЕМ ЛОКАЦИИ БЕЗ СОБЫТИЙ КАК "СИНТЕТИЧЕСКИЕ" МЕСТА
+            const usedGeoIds = new Set(allEvents.map(e => e.geo_id));
+            Object.values(geoById).forEach(geo => {
+                if (!usedGeoIds.has(geo.id)) {
+                    allEvents.push({
+                        id: 'geo_' + geo.id,
+                        geo_id: geo.id,
+                        title: geo.title,
+                        description: geo.description,
+                        type: 'МЕСТО',
+                        times: [],
+                        date: '',
+                        tags: [],
+                        image: '',
+                        location: geo.title,
+                        duration_min: 0
+                    });
+                }
+            });
 
             initMap();
             renderGlobalTags();
@@ -569,7 +588,7 @@
         }
         function eventInterval(e) {
             const start = toMin(e.selectedTime);
-            if (start === null) return null;
+            if (start === null) return null; // Если нет времени, интервала нет
             return { start, end: start + getDuration(e) };
         }
         function sortRoute() {
@@ -583,7 +602,8 @@
         function getConflicts(route) {
             const byDate = {};
             route.forEach(e => {
-                if (!eventInterval(e)) return;
+                const iv = eventInterval(e);
+                if (!iv) return; // Пропускаем события без времени (места)
                 const d = e.date || 'БЕЗ ДАТЫ';
                 (byDate[d] = byDate[d] || []).push(e);
             });
@@ -811,7 +831,7 @@
                             <div class="modal-event-info">
                                 <div class="modal-event-type">${event.type}${event.date ? ' • ' + event.date : ''}</div>
                                 <div class="modal-event-title">${event.title}</div>
-                                <div class="modal-event-meta" style="font-size:0.75rem;color:#888;margin-bottom:6px;">${getDuration(event)} мин</div>
+                                <div class="modal-event-meta" style="font-size:0.75rem;color:#888;margin-bottom:6px;">${getDuration(event) > 0 ? getDuration(event) + ' мин' : 'Без ограничений по времени'}</div>
                                 ${timeHTML}
                                 <div style="display:flex; justify-content:space-between; align-items:flex-end; width:100%;">
                                     <div class="event-details" id="desc-${event.id}">${event.description || ''}</div>
@@ -950,6 +970,7 @@
                     }
                     const inConflict = gi !== undefined && !conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
                     
+                    // Убираем крестик, если это просто точка без события (или оставляем, чтобы убрать точку)
                     container.insertAdjacentHTML('beforeend', `
                         <div class="event-card-list ${inConflict ? 'conflict-card' : ''}" style="margin-bottom:10px;padding:10px;display:flex;justify-content:space-between;">
                             <div class="event-info-list" style="padding-right:10px;">
@@ -996,13 +1017,18 @@
             const detailsBtn = event.detail_link ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ НА САЙТЕ</a>` : '';
             const times = (event.times && event.times.length) ? event.times.join(' ') : 'Постоянно';
             const img = event.image ? `<img src="${event.image}" class="event-image-list" onerror="this.style.display='none'">` : '';
+            
+            // Если это чистое место без событий, меняем отображение
+            const typeText = event.type === 'МЕСТО' ? 'МЕСТО' : `${event.type}${event.date ? ' • ' + event.date : ''} • ${getDuration(event)} мин`;
+            const timeText = event.type === 'МЕСТО' ? 'Без временных ограничений' : times;
+
             return `
                 <div class="event-card-list ${inRoute ? 'selected' : ''}" onclick="openModal(${event.geo_id}, ${event.id})">
                     <div class="event-card-top">
                         <div class="event-info-list">
-                            <div class="event-type">${event.type}${event.date ? ' • ' + event.date : ''} • ${getDuration(event)} мин</div>
+                            <div class="event-type">${typeText}</div>
                             <div class="event-title">${event.title}</div>
-                            <div class="event-time">${times}</div>
+                            <div class="event-time">${timeText}</div>
                             <div class="list-description" id="list-desc-${event.id}">${event.description || ''} ${detailsBtn}</div>
                         </div>
                         ${img}
@@ -1021,7 +1047,7 @@
 
             let currentDate = '__none__';
             filtered.forEach(event => {
-                const dKey = event.date || 'БЕЗ ДАТЫ';
+                const dKey = event.date || (event.type === 'МЕСТО' ? 'ПОСТОЯННЫЕ МЕСТА' : 'БЕЗ ДАТЫ');
                 if (dKey !== currentDate) {
                     container.innerHTML += `<div class="day-header" style="font-weight:bold;margin:15px 0 10px;font-size:1rem;">${dKey}</div>`;
                     currentDate = dKey;
@@ -1130,7 +1156,6 @@
                     routeCoords.push(coords);
                     const numIcon = L.divIcon({
                         className: 'custom-div-icon',
-                        // Изменён фон маркера на охровый (#f39c12)
                         html: `<div style='background-color:#f39c12;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;border:2px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);'>${index + 1}</div>`,
                         iconSize: [24, 24], iconAnchor: [12, 12]
                     });
@@ -1139,15 +1164,13 @@
             });
 
             if (routeCoords.length > 1) {
-                // Формируем запрос к OSRM (Open Source Routing Machine)
-                const osrmCoords = routeCoords.map(c => `${c[1]},${c[0]}`).join(';'); // lon,lat формат для OSRM
+                const osrmCoords = routeCoords.map(c => `${c[1]},${c[0]}`).join(';'); 
                 const url = `https://router.project-osrm.org/route/v1/foot/${osrmCoords}?geometries=geojson`;
 
                 try {
                     const response = await fetch(url);
                     const data = await response.json();
                     if (data.code === 'Ok' && data.routes.length > 0) {
-                        // Рисуем линию по реальным дорогам
                         L.geoJSON(data.routes[0].geometry, {
                             style: { color: '#f39c12', weight: 4, opacity: 0.9 }
                         }).addTo(finalMap);
@@ -1156,7 +1179,6 @@
                     }
                 } catch (error) {
                     console.warn('Ошибка API маршрутизации. Рисуем прямую линию.', error);
-                    // Запасной вариант — прямая пунктирная линия
                     L.polyline(routeCoords, { color: '#f39c12', weight: 4, opacity: 0.6, dashArray: '10, 10' }).addTo(finalMap);
                 }
             }
@@ -1176,7 +1198,7 @@
             const shown = new Set();
 
             myRoute.forEach((event, index) => {
-                const dKey = event.date || 'БЕЗ ДАТЫ';
+                const dKey = event.date || (event.type === 'МЕСТО' ? 'ПОСТОЯННЫЕ МЕСТА' : 'БЕЗ ДАТЫ');
                 if (dKey !== currentDate) {
                     currentDate = dKey;
                     container.insertAdjacentHTML('beforeend', `<div class="day-header-final">${dKey}</div>`);
@@ -1193,8 +1215,10 @@
                 }
 
                 const iv = eventInterval(event);
-                const timeStart = event.selectedTime || '--:--';
+                // Если это место без времени, убираем время из левой колонки
+                const timeStart = event.selectedTime || '';
                 const timeEnd = iv ? `- ${fromMin(iv.end)}` : '';
+                
                 const locName = geoById[event.geo_id] ? geoById[event.geo_id].title : '';
                 const img = event.image ? `<img src="${event.image}" class="timeline-img" onerror="this.style.display='none'">` : '<div class="timeline-img" style="background:#eee;"></div>';
 
