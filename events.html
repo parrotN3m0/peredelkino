@@ -700,8 +700,11 @@
         // ---------- КАРТА ----------
         function initMap() {
             if (map) return;
-            map = L.map('map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
-            L.control.zoom({ position: 'bottomright' }).addTo(map);
+            map = L.map('map', {
+                zoomControl: false,
+                attributionControl: true
+            }).setView([55.6578, 37.3305], 14);
+            L.control.zoom({ position: 'topright' }).addTo(map);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
             setTimeout(() => { map.invalidateSize(); }, 200);
         }
@@ -1189,8 +1192,11 @@
 
         function buildFinalMap() {
             if (finalMap) finalMap.remove();
-            finalMap = L.map('final-map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
-            L.control.zoom({ position: 'bottomright' }).addTo(finalMap);
+            finalMap = L.map('final-map', {
+                zoomControl: false,
+                attributionControl: true
+            }).setView([55.6578, 37.3305], 14);
+            L.control.zoom({ position: 'topright' }).addTo(finalMap);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(finalMap);
 
             let routeCoords = [];
