@@ -40,6 +40,14 @@
         }
         .screen.active { display: flex; }
 
+        /* --- ЛОГОТИП --- */
+        .screen-logo {
+            width: 100vh;          /* ширина = высота экрана телефона */
+            height: auto;          /* сохраняем пропорции */
+            display: block;        /* убираем лишний отступ снизу */
+            max-height: 70vh;      /* защита: картинка не должна занимать весь экран */
+        }
+
         /* --- ПЕРВЫЙ ЭКРАН --- */
         #screen1 { justify-content: center; cursor: pointer; }
         #screen1:active { opacity: 0.8; }
@@ -149,10 +157,10 @@
 <body>
 
     <!-- ПЕРВЫЙ ЭКРАН -->
-<div id="screen1" class="screen active" onclick="goToDateScreen()">
-    <img src="logo1.png" alt="ПЕРЕДЕЛКИНО" class="screen-logo">
-    <p>ДОБРО ПОЖАЛОВАТЬ!</p>
-</div>
+    <div id="screen1" class="screen active" onclick="goToDateScreen()">
+        <img src="logo1.png" alt="ПЕРЕДЕЛКИНО" class="screen-logo">
+        <p>ДОБРО ПОЖАЛОВАТЬ!</p>
+    </div>
 
     <!-- ВТОРОЙ ЭКРАН -->
     <div id="screen2" class="screen">
@@ -174,10 +182,6 @@
     <script>
         let fpInstance = null;
 
-        // Клик по приветственному экрану:
-        // 1) показываем экран дат,
-        // 2) ТОЛЬКО ТЕПЕРЬ инициализируем flatpickr (на видимом input),
-        // 3) НЕ открываем календарь принудительно — он раскроется по тапу на поле.
         function goToDateScreen() {
             document.getElementById('screen1').classList.remove('active');
             document.getElementById('screen2').classList.add('active');
@@ -188,7 +192,7 @@
                     mode: "range",
                     dateFormat: "d.m.Y",
                     minDate: "today",
-                    disableMobile: true, // всегда ваш кастомный календарь, без нативного пикера
+                    disableMobile: true,
                     onChange: function(selectedDates) {
                         window.selectedDates = selectedDates;
                     }
@@ -196,7 +200,6 @@
             }
         }
 
-        // ПРОДОЛЖИТЬ
         function submitAction() {
             if (!window.selectedDates || window.selectedDates.length === 0) {
                 alert("Вы не выбрали даты. Нажмите «Пропустить» или выберите дату.");
@@ -208,14 +211,12 @@
             startLoading(formattedDates);
         }
 
-        // ПРОПУСТИТЬ
         function skipDates() {
             if (fpInstance) fpInstance.clear();
             window.selectedDates = [];
             startLoading("01.12 - 03.12");
         }
 
-        // Экран "ПОИСК СОБЫТИЙ..." → переход на events.html
         function startLoading(dateString) {
             if (fpInstance) fpInstance.close();
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
