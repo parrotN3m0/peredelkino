@@ -188,6 +188,7 @@
 
         let isManualOrder = false;
         let draggedIndex = null;
+        let finalDraggedIndex = null;
 
         const SHOW_EMPTY_GEO_POINTS = true;
 
@@ -323,15 +324,58 @@
             const d = Number(e.duration_min);
             return d > 0 ? d : 60;
         }
+
+        // Автоматический расчет динамического времени (для перетащенных событий без времени)
+        function calcDynamicRoute() {
+            let currentTime = null;
+            let currentDate = null;
+
+            myRoute.forEach((event, index) => {
+                if (event.date !== currentDate) {
+                    currentDate = event.date;
+                    currentTime = null;
+                }
+
+                let walkPrev = 0;
+                if (index > 0 && myRoute[index-1].date === event.date) {
+                    const w = walkMinutes(myRoute[index-1], event);
+                    if (w) walkPrev = w;
+                }
+
+                if (event.selectedTime) {
+                    const start = toMin(event.selectedTime);
+                    currentTime = start;
+                    event.calcStart = event.selectedTime;
+                    event.calcEnd = fromMin(currentTime + getDuration(event));
+                    event.isCalc = false;
+                    currentTime = currentTime + getDuration(event);
+                } else {
+                    if (currentTime !== null) {
+                        currentTime += walkPrev;
+                        event.calcStart = fromMin(currentTime);
+                        currentTime += getDuration(event);
+                        event.calcEnd = fromMin(currentTime);
+                        event.isCalc = true;
+                    } else {
+                        event.calcStart = null;
+                        event.calcEnd = null;
+                        event.isCalc = false;
+                    }
+                }
+            });
+        }
+
         function eventInterval(e) {
-            const start = toMin(e.selectedTime);
+            const start = toMin(e.calcStart || e.selectedTime);
             if (start === null) return null;
             return { start, end: start + getDuration(e) };
         }
         function formatInterval(e) {
-            const iv = eventInterval(e);
-            if (!iv) return '';
-            return `${fromMin(iv.start)}–${fromMin(iv.end)} · ${getDuration(e)} мин`;
+            const start = e.calcStart || e.selectedTime;
+            if (!start) return '';
+            const end = e.calcEnd || fromMin(toMin(start) + getDuration(e));
+            const prefix = e.isCalc ? '~' : '';
+            return `${prefix}${start}–${end} · ${getDuration(e)} мин`;
         }
 
         function sortRoute() {
@@ -401,11 +445,11 @@
             return Math.max(2, Math.round(dist / 1000 / 4.5 * 60));
         }
 
-        // ---------- DRAG & DROP ----------
+        // ---------- DRAG & DROP (Сайдбар) ----------
         function handleDragStart(e, index) {
             draggedIndex = index;
             e.dataTransfer.effectAllowed = 'move';
-            e.target.classList.add('dragging');
+            e.currentTarget.classList.add('dragging');
         }
 
         function handleDragOver(e) {
@@ -419,18 +463,61 @@
             if (draggedIndex === null || draggedIndex === targetIndex) return;
 
             const item = myRoute.splice(draggedIndex, 1)[0];
-            myRoute.splice(targetIndex, 0, item);
 
+            if (targetIndex > 0 && myRoute[targetIndex - 1].date) {
+                item.date = myRoute[targetIndex - 1].date;
+            } else if (targetIndex < myRoute.length && myRoute[targetIndex].date) {
+                item.date = myRoute[targetIndex].date;
+            }
+
+            myRoute.splice(targetIndex, 0, item);
             draggedIndex = null;
-            isManualOrder = true; // Отключаем автосортировку при ручном перетаскивании
+            isManualOrder = true; 
 
             renderRoute();
             if (document.getElementById('final-route-screen').classList.contains('active')) buildFinalRoute();
         }
 
         function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
+            e.currentTarget.classList.remove('dragging');
             draggedIndex = null;
+        }
+
+        // ---------- DRAG & DROP (Финальный список) ----------
+        function handleFinalDragStart(e, index) {
+            finalDraggedIndex = index;
+            e.dataTransfer.effectAllowed = 'move';
+            e.currentTarget.classList.add('dragging');
+        }
+
+        function handleFinalDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleFinalDrop(e, targetIndex) {
+            e.stopPropagation();
+            if (finalDraggedIndex === null || finalDraggedIndex === targetIndex) return;
+
+            const item = myRoute.splice(finalDraggedIndex, 1)[0];
+
+            if (targetIndex > 0 && myRoute[targetIndex - 1].date) {
+                item.date = myRoute[targetIndex - 1].date;
+            } else if (targetIndex < myRoute.length && myRoute[targetIndex].date) {
+                item.date = myRoute[targetIndex].date;
+            }
+
+            myRoute.splice(targetIndex, 0, item);
+            finalDraggedIndex = null;
+            isManualOrder = true;
+
+            renderRoute();
+            buildFinalRoute();
+        }
+
+        function handleFinalDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            finalDraggedIndex = null;
         }
 
         // ---------- ДАТЫ ----------
@@ -780,7 +867,7 @@
                 times: [], tags: [], image: geo.image || '', detail_link: '',
                 price: 0, duration_min: 30, isPlace: true
             });
-            isManualOrder = false; // Возвращаем автосортировку при добавлении нового
+            isManualOrder = false;
             renderFilteredViews();
             closeModal();
         }
@@ -889,7 +976,7 @@
                     <div class="event-info-list">
                         <div class="event-type">${event.type || ''}</div>
                         <div class="event-title">${event.title}</div>
-                        <div class="event-time">${event.date || 'БЕЗ ДАТЫ'}${event.selectedTime ? ' | ' + formatInterval(event) : ''}</div>
+                        <div class="event-time">${event.date || 'БЕЗ ДАТЫ'}${formatInterval(event) ? ' | ' + formatInterval(event) : ''}</div>
                         <div class="event-price">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
                         ${detailsLink ? `<div style="margin-top:6px;">${detailsLink}</div>` : ''}
                     </div>
@@ -899,8 +986,9 @@
         }
 
         function renderRoute() {
+            if (!isManualOrder) sortRoute();
+            calcDynamicRoute();
             document.getElementById('route-count-badge').innerText = myRoute.length;
-            sortRoute();
             const conflictGroups = getConflicts(myRoute);
             window.__conflictGroups = conflictGroups;
             const keyToGroup = new Map();
@@ -1088,7 +1176,8 @@
         }
 
         function buildFinalRoute() {
-            sortRoute();
+            if (!isManualOrder) sortRoute();
+            calcDynamicRoute(); 
             buildFinalMap();
             buildFinalList();
         }
@@ -1161,7 +1250,7 @@
         function buildFinalList() {
             const container = document.getElementById('final-list-container');
             container.innerHTML = '';
-            sortRoute();
+            
             const conflictGroups = getConflicts(myRoute);
             window.__conflictGroups = conflictGroups;
             const keyToGroup = new Map();
@@ -1186,9 +1275,8 @@
                     container.insertAdjacentHTML('beforeend', conflictBannerHTML(conflictGroups[gi], gi));
                 }
 
-                const iv = eventInterval(event);
-                const startT = event.selectedTime || '—';
-                const endT = iv ? fromMin(iv.end) : '';
+                const startT = event.calcStart ? (event.isCalc ? `~${event.calcStart}` : event.calcStart) : '—';
+                const endT = event.calcEnd ? (event.isCalc ? `~${event.calcEnd}` : event.calcEnd) : '';
 
                 const detailsBtn = event.detail_link
                     ? `<div class="f-details-row"><a href="${event.detail_link}" target="_blank" class="final-details-link">ПОДРОБНЕЕ</a></div>`
@@ -1198,9 +1286,13 @@
                     : '<div class="f-img-col"></div>';
 
                 const cardHTML = `
-                    <div class="final-route-item">
+                    <div class="final-route-item" draggable="true"
+                         ondragstart="handleFinalDragStart(event, ${index})"
+                         ondragover="handleFinalDragOver(event)"
+                         ondrop="handleFinalDrop(event, ${index})"
+                         ondragend="handleFinalDragEnd(event)">
                         <div class="f-time-col">
-                            <div class="f-time-start">${startT}</div>
+                            <div class="f-time-start" style="${event.isCalc ? 'color:#888;' : ''}">${startT}</div>
                             <div class="f-time-end">${endT}</div>
                         </div>
                         <div class="f-line-col">
@@ -1219,6 +1311,7 @@
                             </div>
                         </div>
                         ${img}
+                        <div class="f-drag-handle">⋮⋮</div>
                     </div>`;
                 container.insertAdjacentHTML('beforeend', cardHTML);
 
