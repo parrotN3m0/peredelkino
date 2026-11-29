@@ -6,179 +6,10 @@
     <title>Переделкино</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css">
-    <style>
-        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f5f5; }
-        .app-container { max-width: 600px; margin: 0 auto; background: #fff; height: 100vh; display: flex; flex-direction: column; position: relative; }
-        
-        /* Шапка */
-        .app-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; background: #fff; gap: 8px; }
-        .header-input { border: 1px solid #ddd; background: #fff; padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; text-align: center; min-width: 100px; max-width: 140px; outline: none; cursor: pointer; font-family: inherit; color: #333; -webkit-appearance: none; appearance: none; white-space: nowrap; }
-        .header-input:active { background: #f5f5f5; }
-        .logo { font-weight: 900; font-size: 1.1rem; letter-spacing: 1px; text-align: center; flex: 1; text-transform: uppercase; }
-        
-        /* Табы */
-        .tabs { display: flex; justify-content: space-around; border-bottom: 1px solid #eee; background: #fff; }
-        .tab-btn { flex: 1; padding: 15px 0; background: none; border: none; font-weight: bold; font-size: 0.9rem; color: #333; cursor: pointer; text-transform: uppercase; position: relative; }
-        .tab-btn.active { color: #f39c12; }
-        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: #f39c12; }
-        
-        /* Теги */
-        .global-tags-container { display: flex; overflow-x: auto; white-space: nowrap; padding: 10px 15px; background: #fff; border-bottom: 1px solid #eee; gap: 8px; }
-        .global-tags-container::-webkit-scrollbar { display: none; }
-        .tag-btn { padding: 6px 12px; border: 1px solid #333; background: #fff; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; cursor: pointer; color: #333; }
-        .tag-btn.active { background: #f39c12; border-color: #f39c12; color: #fff; }
-        
-        /* Контент */
-        .tab-content { flex: 1; overflow-y: auto; display: none; padding-bottom: 80px; }
-        .tab-content.active { display: block; }
-        
-        /* Карта */
-        .map-container { height: 350px; width: 100%; position: relative; }
-        #map { height: 100%; width: 100%; background: #e5e3df; }
-        /* Делаем карту серой как на макете */
-        .leaflet-tile-pane { filter: grayscale(100%) contrast(1.1) opacity(0.8); }
-        
-        .route-section { padding: 15px; border-top: 1px solid #eee; background: #fafafa; }
-        .route-title { text-align: center; font-weight: 900; font-size: 1.2rem; margin-bottom: 15px; letter-spacing: 1px; }
-        
-        /* Карточки списка */
-        .event-card-list { background: #fff; margin-bottom: 15px; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; cursor: pointer; border: 2px solid transparent; transition: border-color 0.2s; }
-        .event-card-list.selected { border-color: #f39c12; }
-        .event-card-list.conflict-card { border-color: #e74c3c; }
-        .event-card-top { display: flex; justify-content: space-between; }
-        .event-info-list { flex: 1; padding-right: 15px; }
-        .event-type { font-size: 0.75rem; color: #888; text-transform: uppercase; margin-bottom: 5px; }
-        .event-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 5px; text-transform: uppercase; line-height: 1.3; }
-        .event-time { font-size: 0.85rem; color: #333; font-weight: bold; margin-bottom: 5px; }
-        .event-image-list { width: 100px; height: 100px; object-fit: cover; border-radius: 6px; }
-        .list-description { display: none; font-size: 0.85rem; color: #555; margin-top: 10px; line-height: 1.4; border-top: 1px solid #eee; padding-top: 10px; }
-        .list-description.active { display: block; }
-        .event-card-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px solid #f0f0f0; padding-top: 10px; }
-        .expand-icon-list { transition: transform 0.3s; cursor: pointer; padding: 5px; color: #888; }
-        .expand-icon-list.active { transform: rotate(180deg); }
-        .more-details-btn { color: #1e98ff; text-decoration: none; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; }
-        
-        /* Интересы */
-        .interests-container { padding: 15px; }
-        .interest-group { margin-bottom: 20px; }
-        .group-title { font-weight: bold; font-size: 0.85rem; margin-bottom: 10px; color: #555; text-transform: uppercase; }
-        .tags-wrapper { display: flex; flex-wrap: wrap; gap: 8px; }
-        .interest-btn { padding: 8px 12px; border: 1px solid #ddd; background: #fff; border-radius: 4px; font-size: 0.8rem; cursor: pointer; color: #333; }
-        .interest-btn.active { background: #f39c12; border-color: #f39c12; color: #fff; }
-        
-        /* Нижняя панель */
-        .bottom-action-bar { position: fixed; bottom: 0; left: 0; width: 100%; max-width: 600px; left: 50%; transform: translateX(-50%); display: flex; background: #fff; border-top: 1px solid #eee; z-index: 2000; padding: 10px 15px; box-sizing: border-box; gap: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
-        .bottom-btn { flex: 1; padding: 15px 10px; border: none; font-weight: bold; text-transform: uppercase; font-size: 0.85rem; cursor: pointer; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .bottom-btn.secondary { background: #f0f0f0; color: #333; flex: 0.8; }
-        .bottom-btn.primary { background: #000; color: #fff; flex: 1.2; }
-        .route-badge { background: #f39c12; color: white; border-radius: 50%; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; padding: 0 4px; }
-        
-        /* Модалки */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 3000; display: none; justify-content: center; align-items: flex-end; }
-        .modal-overlay.active { display: flex; }
-        .modal-content { background: #fff; width: 100%; max-width: 600px; max-height: 85vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; animation: slideUp 0.3s ease; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid #eee; }
-        .modal-header-title { font-weight: bold; font-size: 1.1rem; text-transform: uppercase; }
-        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
-        .modal-date-tabs { display: flex; padding: 10px 20px; border-bottom: 1px solid #eee; gap: 10px; overflow-x: auto; }
-        .modal-date-btn { padding: 6px 15px; border: 1px solid #ddd; background: #fff; border-radius: 20px; font-size: 0.8rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
-        .modal-date-btn.active { background: #f39c12; border-color: #f39c12; color: #fff; }
-        .modal-body { flex: 1; overflow-y: auto; padding: 20px; }
-        .modal-card { display: flex; justify-content: space-between; border: 1px solid #eee; border-radius: 8px; padding: 15px; margin-bottom: 15px; cursor: pointer; transition: border-color 0.2s; }
-        .modal-card.selected { border-color: #f39c12; background: #fff9f0; }
-        .modal-event-info { flex: 1; padding-right: 10px; }
-        .modal-event-type { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-bottom: 5px; }
-        .modal-event-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 10px; }
-        .time-options { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-        .time-btn { padding: 4px 10px; border: 1px solid #ddd; background: #fff; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
-        .time-btn.selected { background: #f39c12; border-color: #f39c12; color: #fff; }
-        .modal-footer { padding: 15px 20px; border-top: 1px solid #eee; }
-        .add-btn { width: 100%; padding: 15px; background: #f39c12; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; text-transform: uppercase; }
-        .add-btn:disabled { background: #ccc; cursor: not-allowed; }
-        
-        /* Пикеры */
-        .picker-overlay { z-index: 3100; }
-        .picker-content { max-height: 80vh; }
-        .picker-body { flex: 1; overflow-y: auto; padding: 20px; }
-        .picker-hint { font-size: 0.8rem; color: #888; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; font-weight: bold; }
-        .picker-footer { display: flex; gap: 10px; padding: 15px 20px; border-top: 1px solid #eee; }
-        .picker-btn { flex: 1; padding: 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; font-family: inherit; }
-        .picker-btn.secondary { background: #f0f0f0; color: #333; }
-        .picker-btn.primary { background: #f39c12; color: #fff; }
-        .date-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-        .date-chip { padding: 12px 16px; border: 1px solid #ddd; background: #fff; border-radius: 8px; font-size: 0.9rem; font-weight: bold; cursor: pointer; color: #333; min-width: 75px; font-family: inherit; }
-        .date-chip.selected { background: #f39c12; border-color: #f39c12; color: #fff; }
-        .date-chip.in-range { background: #fff3e0; border-color: #f39c12; color: #e67e22; }
-        .picker-preview { padding: 15px; background: #f9f9f9; border-radius: 8px; font-size: 0.9rem; text-align: center; font-weight: bold; color: #333; }
-        .preset-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-        .preset-chip { padding: 12px 16px; border: 1px solid #ddd; background: #fff; border-radius: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer; color: #333; font-family: inherit; }
-        .preset-chip.active { background: #f39c12; border-color: #f39c12; color: #fff; }
-        .time-range-row { display: flex; gap: 15px; margin-top: 15px; }
-        .time-range-row > div { flex: 1; }
-        .time-range-row label { display: block; font-size: 0.75rem; color: #888; text-transform: uppercase; margin-bottom: 6px; font-weight: bold; }
-        .time-range-row input[type="time"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; font-weight: bold; font-family: inherit; background: #fff; box-sizing: border-box; }
-        
-        /* Финальный экран */
-        #final-route-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 9999; display: none; flex-direction: column; }
-        #final-route-screen.active { display: flex; }
-        .final-header { text-align: center; padding: 20px 0; position: relative; border-bottom: 1px solid #eee; }
-        .final-header h2 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
-        .close-final-btn { position: absolute; left: 15px; top: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
-        .final-tabs { display: flex; justify-content: center; border-bottom: 1px solid #eee; margin-bottom: 15px; }
-        .final-tab-btn { padding: 15px 30px; background: none; border: none; font-size: 1rem; font-weight: bold; cursor: pointer; color: #333; text-transform: uppercase; position: relative; }
-        .final-tab-btn.active { color: #f39c12; }
-        .final-tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: #f39c12; }
-        .final-content { flex: 1; overflow-y: auto; display: none; }
-        .final-content.active { display: block; }
-        
-        .day-header-final { font-weight: bold; font-size: 1rem; margin: 15px 0 10px 0; padding-left: 15px; }
-        
-        /* Таймлайн под референс */
-        .timeline { padding: 20px; border-bottom: 1px solid #f0f0f0; }
-        .timeline-item { display: flex; position: relative; padding-bottom: 30px; }
-        .timeline-time { width: 50px; font-weight: bold; font-size: 0.9rem; flex-shrink: 0; }
-        .timeline-content { flex: 1; padding-left: 20px; position: relative; }
-        .timeline-content::before { content: ''; position: absolute; left: 0; top: 5px; bottom: -25px; width: 1px; background: #ddd; }
-        .timeline-item:last-child .timeline-content::before { display: none; }
-        .timeline-dot { position: absolute; left: -4px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #333; }
-        .timeline-title { font-weight: bold; font-size: 0.95rem; text-transform: uppercase; margin-bottom: 5px; }
-        .timeline-sub { font-size: 0.78rem; color: #666; margin-top: 3px; }
-        
-        .walk-time { font-size: 0.75rem; color: #888; margin-top: 5px; padding-left: 70px; margin-bottom: 10px; position: relative; }
-        .walk-time::before { content: '|'; position: absolute; left: 45px; top: -10px; height: 25px; color: #ddd; }
-        
-        /* Карточки финального списка (без крестиков) */
-        .final-card-list { padding: 15px; padding-bottom: 40px; }
-        .final-card { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; position: relative; transition: border-color 0.3s; }
-        .final-card.conflict-card { border: 2px solid #e74c3c; padding: 10px; border-radius: 6px; }
-        .final-card-info { flex: 1; padding-right: 15px; }
-        .final-card-type { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-bottom: 5px; }
-        .final-card-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; text-transform: uppercase; line-height: 1.3; }
-        .final-card-time { font-size: 0.8rem; font-weight: bold; }
-        .final-card-img { width: 100px; height: 80px; object-fit: cover; border-radius: 4px; }
-        
-        .final-details-link { display: inline-block; margin-top: 8px; color: #1e98ff; text-decoration: none; font-weight: bold; font-size: 0.75rem; text-transform: uppercase; }
-        .final-conflict-warning { color: #f39c12; font-size: 0.8rem; font-weight: bold; text-align: center; margin: 15px 0 10px 0; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        /* Карта финального маршрута */
-        #final-map { width: 100%; height: 100%; min-height: 400px; background: #e5e3df; }
-        
-        .conflict-warning { background-color: #f8d7da; color: #721c24; padding: 10px; margin: 10px 15px; border-radius: 6px; border: 1px solid #f5c6cb; font-size: 0.85rem; text-align: center; font-weight: bold; }
-        .conflict-note { background:#eaf6ea; color:#2e7d32; border:1px solid #c8e6c9; padding:8px 10px; margin:10px 0; border-radius:6px; font-size:0.72rem; font-weight:bold; text-align:center; text-transform:uppercase; }
-        .conflict-btn { padding:8px 12px; border:none; border-radius:4px; font-weight:bold; font-size:0.72rem; text-transform:uppercase; cursor:pointer; font-family:inherit; }
-        .conflict-btn.accept { background:#333; color:#fff; }
-        .conflict-btn.cancel { background:#f0f0f0; color:#333; }
-        .conflict-item { border:1px solid #f0c0c0; background:#fff7f7; border-radius:8px; padding:12px; margin-bottom:12px; }
-        .conflict-item-title { font-size:0.72rem; font-weight:bold; color:#e74c3c; text-transform:uppercase; margin-bottom:8px; }
-        .conflict-item-row { font-size:0.85rem; margin-bottom:8px; color:#333; line-height:1.35; }
-        .conflict-hint { font-size:0.8rem; color:#666; line-height:1.4; }
-
-        /* Кастомный маркер с временем пешком */
-        .walk-label { background: transparent; border: none; }
-    </style>
 </head>
 <body>
+
+    <div id="error-banner" style="display:none; background:#ffcccc; color:#cc0000; padding:15px; text-align:center; font-weight:bold; font-family:sans-serif; font-size:14px;"></div>
 
     <div class="app-container">
         <div class="app-header">
@@ -204,7 +35,7 @@
         </div>
 
         <div id="tab-interests" class="tab-content">
-            <div class="interests-title" style="text-align: center; font-weight: bold; margin: 15px 0 10px; font-size: 1.1rem;">СОБЕРИ ПЕРСОНАЛЬНЫЙ МАРШРУТ</div>
+            <div style="text-align: center; font-family: var(--font-heading); font-weight:700; margin: 15px 0 10px; font-size: 1.2rem;">СОБЕРИ ПЕРСОНАЛЬНЫЙ МАРШРУТ</div>
             <div class="interests-container" id="interests-container">
                 <div class="interest-group"><div class="group-title">МНЕ ИНТЕРЕСНО...</div><div class="tags-wrapper">
                     <button class="interest-btn" onclick="toggleInterest(this, 'мастер-классы')">мастер-классы</button>
@@ -315,7 +146,7 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА КОНФЛИКТА ВРЕМЕНИ -->
+    <!-- МОДАЛКА КОНФЛИКТА -->
     <div class="modal-overlay picker-overlay" id="conflict-modal">
         <div class="modal-content picker-content" style="max-height:75vh;">
             <div class="modal-header">
@@ -344,8 +175,7 @@
             <div id="final-map"></div>
         </div>
         <div id="final-tab-list" class="final-content" style="position: relative; background: #fff;">
-            <div class="timeline" id="final-timeline"></div>
-            <div class="final-card-list" id="final-cards"></div>
+            <div class="route-list-new" id="final-list-container"></div>
         </div>
     </div>
 
@@ -361,7 +191,7 @@
         let geoById = {};
         let activeInterests = new Set();
         let mapMarkers = [];
-        let mapInitialFitDone = false; // Флаг для авто-центрирования карты
+        let mapInitialFitDone = false;
 
         let selectedDateStart = '';
         let selectedDateEnd   = '';
@@ -374,43 +204,41 @@
 
         const SHOW_EMPTY_GEO_POINTS = true;
 
-        // ---------- FALLBACKS ----------
-        const fallbackGeoList = [
-            { geo_id: 46, title: "Первая дача", address: "Первая дача", description: "Историческое дачное строение", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33347,55.65799] } }] } },
-            { geo_id: 107, title: "Исторический корпус", address: "ул. Погодина, 4, корп. 2", description: "Дом творчества писателей", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33389,55.65678] } }] } },
-            { geo_id: 47, title: "Кабинет редкостей", address: "Кабинет редкостей", description: "Экспозиционное пространство", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33425,55.65729] } }] } },
-            { geo_id: 29, title: "Дом писателей", address: "ул. Погодина, 4к2", description: "Комплекс Дома творчества", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33390,55.65696] } }] } },
-            { geo_id: 16, title: "Резиденция Переделкино", address: "ул. Погодина, 4", description: "Литературная гостиница", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33179,55.65645] } }] } }
-        ];
-
-        const fallbackEvents = [
-            { id: 1, geo_id: 46,  date: "01.12", title: "Первая дача. Выставка «Ход коня»", description: "«Первая дача» — музейный дом.", type: "ВЫСТАВКА", times: ["11:30","13:30","15:30","17:30"], tags: ["искусство","история","книги"], image: "", detail_link: "" },
-            { id: 2, geo_id: 107, date: "01.12", title: "Прогулка по старому Переделкину", description: "Экскурсии по городку писателей.", type: "ЭКСКУРСИЯ", times: ["13:00","15:00"], tags: ["прогулки","история"], image: "", detail_link: "" }
-        ];
+        function showError(msg) {
+            const banner = document.getElementById('error-banner');
+            banner.style.display = 'block';
+            banner.innerText = msg;
+        }
 
         // ---------- ЗАГРУЗКА ----------
         async function loadData() {
+            let geoLoaded = false;
             try {
-                const r = await fetch('geo.json');
-                const list = await r.json();
-                ingestGeoList(list);
+                const r = await fetch('map-data.geojson');
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                const data = await r.json();
+                ingestGeoList(data);
+                geoLoaded = true;
             } catch (e) {
-                console.log("geo.json недоступен, fallback", e);
-                ingestGeoList(fallbackGeoList);
+                console.error("Ошибка map-data.geojson:", e);
+                showError("ОШИБКА: Не удалось загрузить map-data.geojson. Убедитесь, что файл существует и вы запускаете сайт через локальный сервер (например, Live Server), а не открываете файл напрямую.");
             }
+
             let rawEvents = [];
             try {
                 const r = await fetch('events.json');
+                if (!r.ok) throw new Error("HTTP " + r.status);
                 rawEvents = await r.json();
             } catch (e) {
-                console.log("events.json недоступен, fallback", e);
-                rawEvents = fallbackEvents;
+                console.error("Ошибка events.json:", e);
+                if(geoLoaded) showError("ОШИБКА: Не удалось загрузить events.json. Убедитесь, что файл существует и вы запускаете сайт через локальный сервер.");
             }
+
             allEvents = rawEvents
                 .map(normalizeEvent)
                 .filter(ev => {
-                    const ok = !!geoById[ev.geo_id];
-                    if (!ok) console.warn('geo_id=' + ev.geo_id + ' отсутствует в geo.json — событие "' + ev.title + '" убрано');
+                    const ok = !!geoById[String(ev.geo_id)];
+                    if (!ok) console.warn('geo_id=' + ev.geo_id + ' отсутствует в map-data.geojson, событие "' + ev.title + '" скрыто');
                     return ok;
                 });
 
@@ -421,17 +249,42 @@
             renderFilteredViews();
         }
 
-        function ingestGeoList(list) {
+        // Парсер под ваш новый GeoJSON
+        function ingestGeoList(data) {
             geoById = {};
-            list.forEach(g => {
-                const feat = g.geo_data && g.geo_data.features && g.geo_data.features[0];
-                if (feat && feat.geometry && feat.geometry.type === 'Point') {
-                    const [lng, lat] = feat.geometry.coordinates;
-                    geoById[g.geo_id] = {
-                        id: g.geo_id,
-                        title: g.title,
-                        address: g.address || '',
-                        description: g.description || '',
+            if (!data.features) return;
+
+            data.features.forEach(f => {
+                if (f.geometry && f.geometry.type === 'Point') {
+                    const [lng, lat] = f.geometry.coordinates;
+                    const props = f.properties || {};
+                    const id = String(f.id); // ID берем из корня Feature
+
+                    const title = props.iconCaption || props.title || 'Без названия';
+                    let desc = props.description || '';
+                    let image = '';
+
+                    // Достаем картинку из HTML описания, если она есть
+                    const imgMatch = desc.match(/<img[^>]+src="([^">]+)"/);
+                    if (imgMatch && imgMatch[1]) {
+                        let rawUrl = imgMatch[1];
+                        if (rawUrl.includes('drive.google.com')) {
+                            const idMatch = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                            if (idMatch) image = `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
+                        } else if (rawUrl !== 'ССЫЛКА_НА_ФОТО') {
+                            image = rawUrl;
+                        }
+                    }
+
+                    // Очищаем описание от HTML тегов для красивого вывода
+                    let cleanDesc = desc.replace(/<[^>]*>/g, '\n').replace(/\n+/g, '\n').trim();
+
+                    geoById[id] = {
+                        id: id,
+                        title: title,
+                        address: '',
+                        description: cleanDesc,
+                        image: image,
                         coords: [lat, lng]
                     };
                 }
@@ -439,22 +292,25 @@
         }
 
         function normalizeEvent(e) {
-            const geo = geoById[e.geo_id];
+            const geo = geoById[String(e.geo_id)];
             return {
                 ...e,
+                geo_id: String(e.geo_id),
+                id: String(e.id),
                 location: geo ? geo.title : (e.location || ''),
                 date: e.date || '',
                 times: Array.isArray(e.times) ? e.times : [],
                 tags: Array.isArray(e.tags) ? e.tags : [],
                 type: e.type || 'МЕСТО',
-                image: e.image || '',
+                image: e.image || (geo ? geo.image : '') || '',
+                price: Number(e.price) || 0,
                 duration_min: Number(e.duration_min) > 0
                     ? Number(e.duration_min)
                     : (parseDuration(e.duration) || 60)
             };
         }
 
-        // ---------- ДЛИТЕЛЬНОСТЬ И КОНФЛИКТЫ ----------
+        // ---------- ДЛИТЕЛЬНОСТЬ ----------
         let acceptedConflicts = new Set();
         let pendingAdd = [];
 
@@ -561,29 +417,25 @@
             return Math.max(2, Math.round(dist / 1000 / 4.5 * 60));
         }
 
-        // ---------- УТИЛИТЫ ДАТ ----------
+        // ---------- ДАТЫ ----------
         function dateToNum(d) {
             if (!d) return 0;
             const p = d.split('.');
             if (p.length !== 2) return 0;
             return parseInt(p[1]) * 100 + parseInt(p[0]);
         }
-
         function getAvailableDates() {
             return [...new Set(allEvents.map(e => e.date).filter(Boolean))].sort();
         }
-
         function updateHeaderLabels() {
             const db = document.getElementById('header-dates');
             if (!selectedDateStart && !selectedDateEnd) db.textContent = 'ВСЕ ДАТЫ';
             else if (selectedDateStart === selectedDateEnd) db.textContent = selectedDateStart;
             else db.textContent = `${selectedDateStart}-${selectedDateEnd}`;
-
             const tb = document.getElementById('header-times');
             if (startTimeFilter === '00:00' && endTimeFilter === '23:59') tb.textContent = 'ВЕСЬ ДЕНЬ';
             else tb.textContent = `${startTimeFilter}-${endTimeFilter}`;
         }
-
         function updateTitle() {
             const t = document.getElementById('main-title');
             if (!selectedDateStart && !selectedDateEnd) t.innerText = 'ПЕРЕДЕЛКИНО';
@@ -612,7 +464,6 @@
                 return true;
             });
         }
-
         function renderFilteredViews() {
             const filtered = getFilteredEvents();
             renderMapMarkers(filtered);
@@ -628,7 +479,6 @@
             renderDateChips();
             document.getElementById('date-picker-modal').classList.add('active');
         }
-
         function renderDateChips() {
             const dates = getAvailableDates();
             const c = document.getElementById('date-chips');
@@ -636,7 +486,7 @@
             const s = pickerDateStart ? dateToNum(pickerDateStart) : null;
             const e = pickerDateEnd   ? dateToNum(pickerDateEnd)   : null;
             if (dates.length === 0) {
-                c.innerHTML = '<div style="color:#888;font-size:0.9rem;">В данных пока нет дат — добавьте поле date в мероприятия</div>';
+                c.innerHTML = '<div style="color:#888;font-size:0.9rem;">В данных пока нет дат</div>';
                 document.getElementById('date-preview').textContent = 'Нет доступных дат';
                 return;
             }
@@ -654,7 +504,6 @@
             });
             updateDatePreview();
         }
-
         function toggleDateChip(d) {
             if (!pickerDateStart) { pickerDateStart = d; pickerDateEnd = ''; }
             else if (!pickerDateEnd) {
@@ -669,21 +518,18 @@
             }
             renderDateChips();
         }
-
         function updateDatePreview() {
             const el = document.getElementById('date-preview');
             if (!pickerDateStart) el.textContent = 'Все даты';
             else if (!pickerDateEnd || pickerDateStart === pickerDateEnd) el.textContent = pickerDateStart;
             else el.textContent = `${pickerDateStart} — ${pickerDateEnd}`;
         }
-
         function applyDatePicker() {
             selectedDateStart = pickerDateStart || '';
             selectedDateEnd   = pickerDateEnd || pickerDateStart || '';
             updateHeaderLabels(); updateTitle(); renderFilteredViews();
             closePicker('date-picker-modal');
         }
-
         function resetDatePicker() {
             pickerDateStart = ''; pickerDateEnd = '';
             selectedDateStart = ''; selectedDateEnd = '';
@@ -698,7 +544,6 @@
             renderTimePresets();
             document.getElementById('time-picker-modal').classList.add('active');
         }
-
         function renderTimePresets() {
             const presets = [
                 { label:'ВЕСЬ ДЕНЬ',   start:'00:00', end:'23:59' },
@@ -724,7 +569,6 @@
                 c.appendChild(b);
             });
         }
-
         function syncTimePresets() {
             const f = document.getElementById('time-from').value;
             const t = document.getElementById('time-to').value;
@@ -733,7 +577,6 @@
             const i = map.findIndex(p => p[0] === f && p[1] === t);
             if (i >= 0) document.querySelectorAll('.preset-chip')[i]?.classList.add('active');
         }
-
         function applyTimePicker() {
             let f = document.getElementById('time-from').value || '00:00';
             let t = document.getElementById('time-to').value || '23:59';
@@ -742,7 +585,6 @@
             updateHeaderLabels(); renderFilteredViews();
             closePicker('time-picker-modal');
         }
-
         function resetTimePicker() {
             document.getElementById('time-from').value = '00:00';
             document.getElementById('time-to').value   = '23:59';
@@ -750,7 +592,6 @@
             updateHeaderLabels(); renderFilteredViews();
             closePicker('time-picker-modal');
         }
-
         function closePicker(id) { document.getElementById(id).classList.remove('active'); }
 
         // ---------- КАРТА ----------
@@ -761,25 +602,21 @@
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
             setTimeout(() => { map.invalidateSize(); }, 200);
         }
-
         function renderMapMarkers(eventsToRender) {
             if (!map) return;
             mapMarkers.forEach(m => map.removeLayer(m));
             mapMarkers = [];
-
-            // Собираем все точки, где есть события из фильтра, ПЛЮС точки из маршрута
-            const eventGeoIds = new Set(eventsToRender.map(e => e.geo_id));
-            const routeGeoIds = new Set(myRoute.map(r => r.geo_id));
+            const eventGeoIds = new Set(eventsToRender.map(e => String(e.geo_id)));
+            const routeGeoIds = new Set(myRoute.map(r => String(r.geo_id)));
             const activeGeoIds = new Set([...eventGeoIds, ...routeGeoIds]);
 
             Object.values(geoById).forEach(geo => {
-                const has = activeGeoIds.has(geo.id);
+                const has = activeGeoIds.has(String(geo.id));
                 if (!has && !SHOW_EMPTY_GEO_POINTS) return;
                 const marker = L.circleMarker(geo.coords, {
                     radius: has ? 9 : 5,
-                    fillColor: has ? '#f39c12' : '#888', // изменили на темно-серый для контраста
-                    color: '#fff',
-                    weight: 2,
+                    fillColor: has ? 'var(--color-accent)' : '#888',
+                    color: '#fff', weight: 2,
                     fillOpacity: has ? 1 : 0.6
                 }).addTo(map);
                 marker.bindTooltip(geo.title, { direction: 'top', offset: [0, -8] });
@@ -787,7 +624,6 @@
                 mapMarkers.push(marker);
             });
 
-            // Авто-зум под все точки при первой загрузке
             if (!mapInitialFitDone && mapMarkers.length > 0) {
                 const group = L.featureGroup(mapMarkers);
                 map.fitBounds(group.getBounds().pad(0.15));
@@ -795,23 +631,23 @@
             }
         }
 
-        // ---------- МОДАЛКА ЛОКАЦИИ ----------
+        // ---------- МОДАЛКА ----------
         function openModal(geoId, preselectEventId = null) {
-            const geo = geoById[geoId];
+            const geo = geoById[String(geoId)];
             if (!geo) return;
             modalSelections = {};
-            currentModalGeoId = geoId;
+            currentModalGeoId = String(geoId);
             document.getElementById('modal-location-title').innerText = geo.title;
 
             if (preselectEventId) {
-                const event = allEvents.find(e => e.id == preselectEventId);
+                const event = allEvents.find(e => String(e.id) === String(preselectEventId));
                 if (event) {
                     const autoTime = event.times.length === 1 ? event.times[0] : null;
                     modalSelections[event.id] = { time: autoTime, date: event.date || '' };
                 }
             }
 
-            const locEvents = allEvents.filter(e => e.geo_id == geoId);
+            const locEvents = allEvents.filter(e => String(e.geo_id) === String(geoId));
             const uniqueDates = [...new Set(locEvents.map(e => e.date).filter(Boolean))].sort();
             const tabs = document.getElementById('modal-date-tabs');
             tabs.innerHTML = '';
@@ -823,7 +659,7 @@
                 tabs.style.display = 'flex';
                 let defaultDate = uniqueDates[0];
                 if (preselectEventId) {
-                    const ev = allEvents.find(e => e.id == preselectEventId);
+                    const ev = allEvents.find(e => String(e.id) === String(preselectEventId));
                     if (ev && uniqueDates.includes(ev.date)) defaultDate = ev.date;
                 }
                 currentModalDate = defaultDate;
@@ -849,23 +685,23 @@
             const container = document.getElementById('modal-events-list');
             const footer = document.getElementById('modal-footer');
             container.innerHTML = '';
-            const geo = geoById[geoId];
+            const geo = geoById[String(geoId)];
 
-            let eventsHere = allEvents.filter(e => e.geo_id == geoId);
+            let eventsHere = allEvents.filter(e => String(e.geo_id) === String(geoId));
             if (date) eventsHere = eventsHere.filter(e => !e.date || e.date === date);
 
             if (eventsHere.length === 0) {
-                const placeId = -Number(geoId);
-                const placeInRoute = myRoute.some(r => r.id === placeId);
+                const placeId = "place_" + geoId; 
+                const placeInRoute = myRoute.some(r => String(r.id) === placeId);
                 const placeBtn = placeInRoute
                     ? `<button class="add-btn" style="margin-top:20px;" disabled>МЕСТО УЖЕ В МАРШРУТЕ</button>`
                     : `<button class="add-btn" style="margin-top:20px;"
-                               onclick="addPlaceToRoute(${geoId})">ДОБАВИТЬ МЕСТО В МАРШРУТ</button>`;
+                               onclick="addPlaceToRoute('${geoId}')">ДОБАВИТЬ МЕСТО В МАРШРУТ</button>`;
 
                 container.innerHTML = `
-                    <div class="geo-description"
-                         style="font-size:1rem;line-height:1.5;color:#333;padding:10px;">
+                    <div class="geo-description" style="font-size:1rem;line-height:1.5;color:#333;padding:10px;">
                         ${geo?.description || 'Описание скоро появится.'}
+                        ${geo?.image ? `<br><img src="${geo.image}" style="width:100%;border-radius:8px;margin-top:10px;">` : ''}
                     </div>${placeBtn}`;
                 footer.style.display = 'none';
             } else {
@@ -875,24 +711,30 @@
                     if (event.times && event.times.length > 0) {
                         timeHTML = `<div class="time-options" id="times-${event.id}">`;
                         event.times.forEach(t => {
-                            timeHTML += `<button class="time-btn" onclick="selectTime(event, ${event.id}, '${t}')">${t}</button>`;
+                            timeHTML += `<button class="time-btn" onclick="selectTime(event, '${event.id}', '${t}')">${t}</button>`;
                         });
                         timeHTML += `</div>`;
                     }
                     const isSelected = modalSelections[event.id] !== undefined;
                     const selectedTime = isSelected ? modalSelections[event.id].time : null;
-                    const imgHTML = event.image ? `<img src="${event.image}" onerror="this.style.display='none'" style="width:35%;height:100px;object-fit:cover;border-radius:4px;">` : '';
+                    const imgHTML = event.image
+                        ? `<img src="${event.image}" class="modal-event-image" onerror="this.style.display='none'">`
+                        : '';
+                    const detailsLink = event.detail_link
+                        ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ</a>`
+                        : '';
 
                     container.innerHTML += `
-                        <div class="modal-card ${isSelected ? 'selected' : ''}" id="card-${event.id}" onclick="toggleCardSelection(${event.id}, '${date || ''}')">
+                        <div class="modal-card ${isSelected ? 'selected' : ''}" id="card-${event.id}" onclick="toggleCardSelection('${event.id}', '${date || ''}')">
                             <div class="modal-event-info">
                                 <div class="modal-event-type">${event.type}${event.date ? ' • ' + event.date : ''}</div>
                                 <div class="modal-event-title">${event.title}</div>
-                                <div class="modal-event-meta" style="font-size:0.75rem;color:#888;margin-bottom:6px;">${getDuration(event)} мин</div>
+                                <div class="event-price">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
+                                <div style="font-size:0.75rem;color:#888;margin-bottom:6px;">${getDuration(event)} мин</div>
                                 ${timeHTML}
-                                <div style="display:flex; justify-content:space-between; align-items:flex-end; width:100%;">
-                                    <div class="event-details" id="desc-${event.id}">${event.description || ''}</div>
-                                    <div class="expand-icon" id="icon-${event.id}" onclick="toggleDetails(event, ${event.id})">∨</div>
+                                <div style="display:flex; justify-content:space-between; align-items:flex-end; width:100%; gap:8px;">
+                                    <div class="event-details" id="desc-${event.id}">${event.description || ''}${detailsLink ? '<br>' + detailsLink : ''}</div>
+                                    <div class="expand-icon" id="icon-${event.id}" onclick="toggleDetails(event, '${event.id}')">⌄</div>
                                 </div>
                             </div>
                             ${imgHTML}
@@ -910,33 +752,28 @@
         }
 
         function addPlaceToRoute(geoId) {
-            const geo = geoById[geoId];
+            const geo = geoById[String(geoId)];
             if (!geo) return;
-            const placeId = -Number(geoId);
-            if (myRoute.some(r => r.id === placeId)) { closeModal(); return; }
-
+            const placeId = "place_" + geoId;
+            if (myRoute.some(r => String(r.id) === placeId)) { closeModal(); return; }
+            
             myRoute.push({
-                id: placeId,
-                geo_id: Number(geoId),
-                title: geo.title,
-                description: geo.description || '',
-                type: 'МЕСТО',
-                date: '',
-                selectedTime: null,
-                times: [],
-                tags: [],
-                image: '',
-                detail_link: '',
-                duration_min: 30,
-                isPlace: true
+                id: placeId, geo_id: String(geoId),
+                title: geo.title, description: geo.description || '',
+                type: 'МЕСТО', date: '', selectedTime: null,
+                times: [], tags: [], image: geo.image || '', detail_link: '',
+                price: 0, duration_min: 30, isPlace: true
             });
-
             renderFilteredViews();
             closeModal();
         }
 
         function closeModal() { document.getElementById('map-modal').classList.remove('active'); }
-        function toggleDetails(e, id) { e.stopPropagation(); document.getElementById(`desc-${id}`).classList.toggle('active'); document.getElementById(`icon-${id}`).classList.toggle('active'); }
+        function toggleDetails(e, id) {
+            e.stopPropagation();
+            document.getElementById(`desc-${id}`).classList.toggle('active');
+            document.getElementById(`icon-${id}`).classList.toggle('active');
+        }
 
         function toggleCardSelection(id, date) {
             const card = document.getElementById(`card-${id}`);
@@ -945,7 +782,7 @@
                 card.classList.remove('selected');
                 document.querySelectorAll(`#times-${id} .time-btn`).forEach(b => b.classList.remove('selected'));
             } else {
-                const event = allEvents.find(e => e.id == id);
+                const event = allEvents.find(e => String(e.id) === String(id));
                 const autoTime = event.times && event.times.length === 1 ? event.times[0] : null;
                 modalSelections[id] = { time: autoTime, date: date || event.date || '' };
                 card.classList.add('selected');
@@ -971,7 +808,7 @@
             const keys = Object.keys(modalSelections);
             if (keys.length === 0) { btn.disabled = true; btn.innerText = "ВЫБЕРИТЕ СОБЫТИЯ"; return; }
             const allHaveTime = keys.every(id => {
-                const ev = allEvents.find(e => e.id == id);
+                const ev = allEvents.find(e => String(e.id) === String(id));
                 return !ev.times || ev.times.length === 0 || modalSelections[id].time !== null;
             });
             if (allHaveTime) { btn.disabled = false; btn.innerText = `ДОБАВИТЬ (${keys.length})`; }
@@ -981,32 +818,24 @@
         function addSelectedToRoute() {
             const toAdd = [];
             Object.keys(modalSelections).forEach(id => {
-                const event = allEvents.find(e => e.id == id);
+                const event = allEvents.find(e => String(e.id) === String(id));
                 const sel = modalSelections[id];
-                const dup = myRoute.find(r => r.id == id && r.selectedTime === sel.time && r.date === sel.date);
+                const dup = myRoute.find(r => String(r.id) === String(id) && r.selectedTime === sel.time && r.date === sel.date);
                 if (!dup) toAdd.push({ ...event, selectedTime: sel.time, date: sel.date });
             });
             if (toAdd.length === 0) { closeModal(); return; }
-
             const newKeys = new Set(toAdd.map(evKey));
             const conflicts = getConflicts(myRoute.concat(toAdd))
                 .filter(g => g.some(e => newKeys.has(evKey(e))));
-
-            if (conflicts.length === 0) {
-                commitAdd(toAdd);
-            } else {
-                pendingAdd = toAdd;
-                showConflictModal(conflicts);
-            }
+            if (conflicts.length === 0) commitAdd(toAdd);
+            else { pendingAdd = toAdd; showConflictModal(conflicts); }
         }
 
         function commitAdd(list) {
             list.forEach(e => myRoute.push(e));
             pendingAdd = [];
-            renderRoute();
-            renderFilteredViews();
-            closeConflictModal();
-            closeModal();
+            renderRoute(); renderFilteredViews();
+            closeConflictModal(); closeModal();
         }
 
         function showConflictModal(groups) {
@@ -1023,29 +852,30 @@
             document.getElementById('conflict-modal').classList.add('active');
         }
         function acceptConflictAdd() { commitAdd(pendingAdd); }
-        function cancelConflictAdd() {
-            pendingAdd = [];
-            closeConflictModal();
-        }
+        function cancelConflictAdd() { pendingAdd = []; closeConflictModal(); }
         function closeConflictModal() { document.getElementById('conflict-modal').classList.remove('active'); }
 
         // ---------- МАРШРУТ ----------
         function routeItemHTML(event, isConflict) {
+            const detailsLink = event.detail_link
+                ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ</a>`
+                : '';
             return `
                 <div class="event-card-list ${isConflict ? 'conflict-card' : ''}" style="margin-bottom:10px;padding:10px;display:flex;justify-content:space-between;">
                     <div class="event-info-list" style="padding-right:10px;">
                         <div class="event-type">${event.type || ''}</div>
                         <div class="event-title">${event.title}</div>
                         <div class="event-time">${event.date || 'БЕЗ ДАТЫ'}${event.selectedTime ? ' | ' + formatInterval(event) : ''}</div>
+                        <div class="event-price">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
+                        ${detailsLink ? `<div style="margin-top:6px;">${detailsLink}</div>` : ''}
                     </div>
-                    <button class="remove-final-btn" style="position:static;width:30px;height:30px;margin:auto 0; background:#333;color:#fff;border-radius:50%;border:none;cursor:pointer;"
-                        onclick="removeFromRoute(${event.id}, '${event.selectedTime || ''}', '${event.date || ''}')">×</button>
+                    <button class="remove-final-btn" style="position:static;width:30px;height:30px;margin:auto 0; background:#333;color:#fff;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;"
+                        onclick="removeFromRoute('${event.id}', '${event.selectedTime || ''}', '${event.date || ''}')">×</button>
                 </div>`;
         }
 
         function renderRoute() {
             document.getElementById('route-count-badge').innerText = myRoute.length;
-
             sortRoute();
             const conflictGroups = getConflicts(myRoute);
             window.__conflictGroups = conflictGroups;
@@ -1060,13 +890,12 @@
                 }
                 let currentDate = null;
                 const shown = new Set();
-
                 myRoute.forEach(event => {
                     const dKey = event.date || 'БЕЗ ДАТЫ';
                     if (dKey !== currentDate) {
                         currentDate = dKey;
                         container.insertAdjacentHTML('beforeend',
-                            `<div class="day-header" style="font-weight:bold;margin:15px 0 10px;font-size:1rem;">${dKey}</div>`);
+                            `<div class="day-header" style="font-family:var(--font-heading);font-weight:700;margin:15px 0 10px;font-size:1.1rem;">${dKey}</div>`);
                     }
                     const gi = keyToGroup.get(evKey(event));
                     if (gi !== undefined && !shown.has(gi)) {
@@ -1081,10 +910,9 @@
         }
 
         function removeFromRoute(id, time, date) {
-            myRoute = myRoute.filter(e => !(e.id === id && (e.selectedTime || '') === time && (e.date || '') === date));
+            myRoute = myRoute.filter(e => !(String(e.id) === String(id) && (e.selectedTime || '') === time && (e.date || '') === date));
             acceptedConflicts.delete(`${id}|${time || ''}|${date || ''}`);
-            renderRoute();
-            renderFilteredViews();
+            renderRoute(); renderFilteredViews();
             if (document.getElementById('final-route-screen').classList.contains('active')) buildFinalRoute();
         }
 
@@ -1093,19 +921,14 @@
             const tags = new Set();
             allEvents.forEach(e => { if (e.tags) e.tags.forEach(t => tags.add(t)); });
             const container = document.getElementById('global-tags-container');
-            
-            // Базовые теги как на макете
             const displayTags = ['история', 'главное', 'еда', 'искусство'];
-            
             let html = `<button class="tag-btn active" onclick="filterByTag('all', this)">ВСЕ</button>`;
-            displayTags.forEach(tag => { 
-                // Если тег есть в базе или мы хотим его показать принудительно
-                html += `<button class="tag-btn" onclick="filterByTag('${tag}', this)">${tag.toUpperCase()}</button>`; 
+            displayTags.forEach(tag => {
+                html += `<button class="tag-btn" onclick="filterByTag('${tag}', this)">${tag.toUpperCase()}</button>`;
             });
-            // Добавляем остальные, если есть
-            tags.forEach(tag => { 
+            tags.forEach(tag => {
                 if (!displayTags.includes(tag) && tag !== 'главное') {
-                    html += `<button class="tag-btn" onclick="filterByTag('${tag}', this)">${tag.toUpperCase()}</button>`; 
+                    html += `<button class="tag-btn" onclick="filterByTag('${tag}', this)">${tag.toUpperCase()}</button>`;
                 }
             });
             container.innerHTML = html;
@@ -1119,22 +942,28 @@
         }
 
         function eventCardHTML(event, inRoute) {
-            const detailsBtn = event.detail_link ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ НА САЙТЕ</a>` : '';
+            const detailsBtn = event.detail_link
+                ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ</a>`
+                : '';
             const times = (event.times && event.times.length) ? event.times.join(' ') : 'Постоянно';
-            const img = event.image ? `<img src="${event.image}" class="event-image-list" onerror="this.style.display='none'">` : '';
+            const img = event.image
+                ? `<img src="${event.image}" class="event-image-list" onerror="this.style.display='none'">`
+                : '';
             return `
-                <div class="event-card-list ${inRoute ? 'selected' : ''}" onclick="openModal(${event.geo_id}, ${event.id})">
+                <div class="event-card-list ${inRoute ? 'selected' : ''}" onclick="openModal('${event.geo_id}', '${event.id}')">
                     <div class="event-card-top">
                         <div class="event-info-list">
                             <div class="event-type">${event.type}${event.date ? ' • ' + event.date : ''} • ${getDuration(event)} мин</div>
                             <div class="event-title">${event.title}</div>
                             <div class="event-time">${times}</div>
-                            <div class="list-description" id="list-desc-${event.id}">${event.description || ''} ${detailsBtn}</div>
+                            <div class="event-price">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
+                            <div class="list-description" id="list-desc-${event.id}">${event.description || ''}</div>
                         </div>
                         ${img}
                     </div>
                     <div class="event-card-bottom">
-                        <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(event, ${event.id})">⌄</div>
+                        <div>${detailsBtn}</div>
+                        <div class="expand-icon-list" id="list-icon-${event.id}" onclick="toggleListDetails(event, '${event.id}')">⌄</div>
                     </div>
                 </div>`;
         }
@@ -1144,15 +973,14 @@
             container.innerHTML = '';
             const filtered = eventsToRender || getFilteredEvents();
             if (filtered.length === 0) { container.innerHTML = '<div style="text-align:center;color:#888;padding:20px;">Нет событий по выбранным фильтрам</div>'; return; }
-
             let currentDate = '__none__';
             filtered.forEach(event => {
                 const dKey = event.date || 'БЕЗ ДАТЫ';
                 if (dKey !== currentDate) {
-                    container.innerHTML += `<div class="day-header" style="font-weight:bold;margin:15px 0 10px;font-size:1rem;">${dKey}</div>`;
+                    container.innerHTML += `<div class="day-header" style="font-family:var(--font-heading);font-weight:700;margin:15px 0 10px;font-size:1.1rem;">${dKey}</div>`;
                     currentDate = dKey;
                 }
-                const isIn = myRoute.some(r => r.id == event.id);
+                const isIn = myRoute.some(r => String(r.id) === String(event.id));
                 container.innerHTML += eventCardHTML(event, isIn);
             });
         }
@@ -1187,10 +1015,10 @@
             filtered.forEach(event => {
                 const dKey = event.date || 'БЕЗ ДАТЫ';
                 if (dKey !== currentDate) {
-                    container.innerHTML += `<div class="day-header" style="font-weight:bold;margin:15px 0 10px;font-size:1rem;">${dKey}</div>`;
+                    container.innerHTML += `<div class="day-header" style="font-family:var(--font-heading);font-weight:700;margin:15px 0 10px;font-size:1.1rem;">${dKey}</div>`;
                     currentDate = dKey;
                 }
-                const isIn = myRoute.some(r => r.id == event.id);
+                const isIn = myRoute.some(r => String(r.id) === String(event.id));
                 container.innerHTML += eventCardHTML(event, isIn);
             });
         }
@@ -1206,6 +1034,15 @@
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById('tab-' + tabId).classList.add('active');
+
+            // Скрываем полоску фильтров на вкладке "По интересам"
+            const tagsContainer = document.getElementById('global-tags-container');
+            if (tabId === 'interests') {
+                tagsContainer.style.display = 'none';
+            } else {
+                tagsContainer.style.display = 'flex';
+            }
+
             if (tabId === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
         }
 
@@ -1234,7 +1071,7 @@
         }
 
         function getLocationCoords(geoId) {
-            const geo = geoById[geoId];
+            const geo = geoById[String(geoId)];
             return geo ? geo.coords : null;
         }
 
@@ -1246,50 +1083,50 @@
 
             let routeCoords = [];
             const markersGroup = L.featureGroup().addTo(finalMap);
+            let coordCounts = {};
 
             myRoute.forEach((event, index) => {
-                const coords = getLocationCoords(event.geo_id);
+                let coords = getLocationCoords(event.geo_id);
                 if (coords) {
-                    routeCoords.push(coords);
+                    let lat = coords[0], lng = coords[1];
+                    let cStr = `${lat},${lng}`;
+                    if (coordCounts[cStr]) {
+                        const angle = coordCounts[cStr] * 120 * (Math.PI / 180);
+                        const radius = 0.00015;
+                        lat += Math.cos(angle) * radius;
+                        lng += Math.sin(angle) * radius;
+                    }
+                    coordCounts[cStr] = (coordCounts[cStr] || 0) + 1;
+                    routeCoords.push([lat, lng]);
+
                     const numIcon = L.divIcon({
                         className: 'custom-div-icon',
-                        html: `<div style='background-color:#f39c12;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);'>${index + 1}</div>`,
-                        iconSize: [24, 24], iconAnchor: [12, 12]
+                        html: `<div style='background-color:var(--color-accent);color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:bold;font-size:13px;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);'>${index + 1}</div>`,
+                        iconSize: [26, 26], iconAnchor: [13, 13]
                     });
-                    
-                    // Кастомный попап с картинкой под референс
                     const popupHTML = `
-                        <div style="font-family:inherit; width:200px;">
+                        <div style="font-family:var(--font-body); width:200px;">
                             ${event.image ? `<img src="${event.image}" style="width:100%;height:100px;object-fit:cover;border-radius:4px;margin-bottom:8px;">` : ''}
                             <div style="font-size:10px;color:#888;text-transform:uppercase;">${event.type || 'МЕСТО'}</div>
-                            <div style="font-weight:bold;font-size:14px;margin:4px 0;line-height:1.2;">${event.title}</div>
+                            <div style="font-family:var(--font-heading);font-weight:bold;font-size:14px;margin:4px 0;line-height:1.2;text-transform:uppercase;">${event.title}</div>
                             <div style="font-size:12px;font-weight:bold;">${event.selectedTime ? event.selectedTime : 'Без времени'}</div>
-                        </div>
-                    `;
-
-                    L.marker(coords, { icon: numIcon }).addTo(markersGroup)
-                        .bindPopup(popupHTML);
+                            <div style="font-size:12px;font-weight:bold;color:var(--color-accent);">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
+                        </div>`;
+                    L.marker([lat, lng], { icon: numIcon }).addTo(markersGroup).bindPopup(popupHTML);
                 }
             });
 
             if (routeCoords.length > 1) {
-                // Пунктирная оранжевая линия как на макете
                 L.polyline(routeCoords, { color: '#f39c12', weight: 3, opacity: 0.8, dashArray: '6, 8' }).addTo(finalMap);
-                
-                // Добавляем плашки с временем пешком
                 for (let i = 0; i < routeCoords.length - 1; i++) {
-                    const p1 = routeCoords[i];
-                    const p2 = routeCoords[i + 1];
-                    const midLat = (p1[0] + p2[0]) / 2;
-                    const midLng = (p1[1] + p2[1]) / 2;
+                    const p1 = routeCoords[i], p2 = routeCoords[i + 1];
+                    const midLat = (p1[0] + p2[0]) / 2, midLng = (p1[1] + p2[1]) / 2;
                     const walkTime = walkMinutes(myRoute[i], myRoute[i+1]);
-                    
                     if (walkTime) {
                         const timeIcon = L.divIcon({
                             className: 'walk-label',
-                            html: `<div style="background:#f39c12;color:white;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:bold;box-shadow:0 2px 5px rgba(0,0,0,0.2);white-space:nowrap;">${walkTime} мин</div>`,
-                            iconSize: [50, 20],
-                            iconAnchor: [25, 10]
+                            html: `<div style="background:var(--color-accent);color:white;padding:4px 10px;border-radius:14px;font-family:var(--font-body);font-size:11px;font-weight:bold;box-shadow:0 2px 5px rgba(0,0,0,0.2);white-space:nowrap;">${walkTime} мин</div>`,
+                            iconSize: [50, 20], iconAnchor: [25, 10]
                         });
                         L.marker([midLat, midLng], { icon: timeIcon, interactive: false }).addTo(finalMap);
                     }
@@ -1299,10 +1136,8 @@
         }
 
         function buildFinalList() {
-            const tl = document.getElementById('final-timeline');
-            const cards = document.getElementById('final-cards');
-            tl.innerHTML = ''; cards.innerHTML = '';
-
+            const container = document.getElementById('final-list-container');
+            container.innerHTML = '';
             sortRoute();
             const conflictGroups = getConflicts(myRoute);
             window.__conflictGroups = conflictGroups;
@@ -1316,11 +1151,8 @@
                 const dKey = event.date || 'БЕЗ ДАТЫ';
                 if (dKey !== currentDate) {
                     currentDate = dKey;
-                    const h = `<div class="day-header-final">${dKey}</div>`;
-                    tl.insertAdjacentHTML('beforeend', h);
-                    cards.insertAdjacentHTML('beforeend', h);
+                    container.insertAdjacentHTML('beforeend', `<div class="day-header-final">${dKey}</div>`);
                 }
-
                 const gi = keyToGroup.get(evKey(event));
                 const inConflict = gi !== undefined;
                 const accepted = inConflict && conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
@@ -1328,55 +1160,62 @@
 
                 if (inConflict && !shown.has(gi)) {
                     shown.add(gi);
-                    const banner = conflictBannerHTML(conflictGroups[gi], gi);
-                    tl.insertAdjacentHTML('beforeend', banner);
-                    cards.insertAdjacentHTML('beforeend', banner);
+                    container.insertAdjacentHTML('beforeend', conflictBannerHTML(conflictGroups[gi], gi));
                 }
 
                 const iv = eventInterval(event);
-                tl.insertAdjacentHTML('beforeend', `
-                    <div class="timeline-item ${warn ? 'conflict-card' : ''}" style="${warn ? 'padding:10px;border:1px solid #e74c3c;border-radius:6px;margin-bottom:10px;' : ''}">
-                        <div class="timeline-time">${event.selectedTime || '—'}</div>
-                        <div class="timeline-content">
-                            <div class="timeline-dot" style="${warn ? 'background:#e74c3c;' : ''}"></div>
-                            <div class="timeline-title">${event.title}</div>
-                            <div class="timeline-sub">${iv ? formatInterval(event) : 'время не указано'}</div>
-                        </div>
-                    </div>`);
+                const startT = event.selectedTime || '—';
+                const endT = iv ? fromMin(iv.end) : '';
 
-                // переход к следующему событию (пропускаем, если они в одном конфликте)
+                const detailsBtn = event.detail_link
+                    ? `<div class="f-details-row"><a href="${event.detail_link}" target="_blank" class="final-details-link">ПОДРОБНЕЕ</a></div>`
+                    : '';
+                const img = event.image
+                    ? `<div class="f-img-col"><img src="${event.image}" onerror="this.style.display='none'"></div>`
+                    : '<div class="f-img-col"></div>';
+
+                const cardHTML = `
+                    <div class="final-route-item">
+                        <div class="f-time-col">
+                            <div class="f-time-start">${startT}</div>
+                            <div class="f-time-end">${endT}</div>
+                        </div>
+                        <div class="f-line-col">
+                            <div class="f-dot" style="${warn ? 'background:#e74c3c;' : ''}"></div>
+                            <div class="f-line-inner"></div>
+                        </div>
+                        <div class="f-content-col">
+                            <div class="f-type">${event.type || 'МЕСТО'}</div>
+                            <div class="f-title">${event.title}</div>
+                            <div class="f-loc">${event.location || geoById[event.geo_id]?.title || ''}</div>
+                            <div class="f-price">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
+                            ${detailsBtn}
+                            <div class="f-expand" onclick="this.classList.toggle('active'); this.nextElementSibling.classList.toggle('active');">⌄</div>
+                            <div class="f-desc-box">
+                                <p style="margin-top:0;">${event.description || ''}</p>
+                            </div>
+                        </div>
+                        ${img}
+                    </div>`;
+                container.insertAdjacentHTML('beforeend', cardHTML);
+
                 const next = myRoute[index + 1];
                 const nextGi = next ? keyToGroup.get(evKey(next)) : undefined;
                 const sameGroup = inConflict && nextGi === gi;
                 if (next && !sameGroup && (next.date || 'БЕЗ ДАТЫ') === dKey) {
                     const w = walkMinutes(event, next);
-                    const ivN = eventInterval(next);
-                    if (w && iv && ivN) {
-                        const gap = ivN.start - iv.end;
-                        const ok = gap >= w;
-                        tl.insertAdjacentHTML('beforeend', `
-                            <div class="walk-time" style="${ok ? '' : 'color:#e74c3c;font-weight:bold;'}">
-                                ${ok ? '🚶' : '⚠'} ${w} мин пешком • запас ${gap} мин${ok ? '' : ' — не успеваете'}
+                    if (w) {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="walk-row">
+                                <div class="walk-line">
+                                    <div class="walk-line-inner"></div>
+                                    <div class="walk-badge">🚶 ${w} мин</div>
+                                </div>
                             </div>`);
+                    } else {
+                        container.insertAdjacentHTML('beforeend', `<div class="walk-row"><div class="walk-line"><div class="walk-line-inner"></div></div></div>`);
                     }
                 }
-
-                const detailsBtn = event.detail_link
-                    ? `<a href="${event.detail_link}" target="_blank" class="final-details-link">ПОДРОБНЕЕ НА САЙТЕ</a>` : '';
-                const img = event.image
-                    ? `<img src="${event.image}" class="final-card-img" onerror="this.style.display='none'">` : '';
-                
-                // Убрали кнопку удаления (крестик) из финальной карточки по требованию референса
-                cards.insertAdjacentHTML('beforeend', `
-                    <div class="final-card ${warn ? 'conflict-card' : ''}">
-                        <div class="final-card-info">
-                            <div class="final-card-type">${event.type}</div>
-                            <div class="final-card-title">${event.title}</div>
-                            <div class="final-card-time">${event.selectedTime ? formatInterval(event) : ''}</div>
-                            ${detailsBtn}
-                        </div>
-                        ${img}
-                    </div>`);
             });
         }
 

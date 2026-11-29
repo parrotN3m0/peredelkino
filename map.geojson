@@ -1,0 +1,115 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.33347, 55.65799] },
+      "properties": {
+        "id": 46,
+        "title": "Первая дача",
+        "address": "ул. Погодина, 4",
+        "description": "Музейный дом «Первая дача» — историческое здание Дома творчества. Здесь проходят выставки и иммерсивные экскурсии.",
+        "image": "https://lh3.googleusercontent.com/d/1A2b3C4d5E6f"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.33389, 55.65678] },
+      "properties": {
+        "id": 107,
+        "title": "Исторический корпус",
+        "address": "ул. Погодина, 4, корп. 2",
+        "description": "Главное здание Дома творчества писателей. Здесь расположены библиотека, лектории и стойка информации.",
+        "image": "https://lh3.googleusercontent.com/d/2B3c4D5e6F7g"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.33512, 55.65845] },
+      "properties": {
+        "id": 47,
+        "title": "Библиотека Дома творчества",
+        "address": "ул. Погодина, 4",
+        "description": "Библиотека с редкими изданиями и книгами с автографами.",
+        "image": "https://lh3.googleusercontent.com/d/3C4d5E6f7G8h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.32988, 55.65912] },
+      "properties": {
+        "id": 29,
+        "title": "Мастерская «Станок»",
+        "address": "Цокольный этаж Дома творчества",
+        "description": "Творческая мастерская для мастер-классов по линогравюре и анимации.",
+        "image": "https://lh3.googleusercontent.com/d/4D5e6F7g8H9i"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.33150, 55.65550] },
+      "properties": {
+        "id": 16,
+        "title": "Резиденция Переделкино",
+        "address": "ул. Погодина, 4",
+        "description": "Литературная гостиница и пространство для резидентов.",
+        "image": "https://lh3.googleusercontent.com/d/5E6f7G8h9I0j"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.33200, 55.65700] },
+      "properties": {
+        "id": 109,
+        "title": "Клубный корпус",
+        "address": "ул. Погодина, 4",
+        "description": "Пространство для встреч и концертов.",
+        "image": "https://lh3.googleusercontent.com/d/6F7g8H9i0J1k"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.32680, 55.65320] },
+      "properties": {
+        "id": 1,
+        "title": "Дом-музей Б. Л. Пастернака",
+        "address": "ул. Павленко, 3",
+        "description": "Мемориальный музей Бориса Пастернака.",
+        "image": "https://lh3.googleusercontent.com/d/7G8h9I0j1K2l"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.32000, 55.66000] },
+      "properties": {
+        "id": 13,
+        "title": "Музей Б. Ш. Окуджавы",
+        "address": "ул. Довженко, 11",
+        "description": "Народный музей, посвященный Булату Окуджаве.",
+        "image": "https://lh3.googleusercontent.com/d/8H9i0J1k2L3m"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.34000, 55.65000] },
+      "properties": {
+        "id": 8,
+        "title": "Парк Переделкино",
+        "address": "Парковая зона",
+        "description": "Живописный парк с прогулочными маршрутами.",
+        "image": "https://lh3.googleusercontent.com/d/9I0j1K2l3M4n"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [37.34500, 55.64500] },
+      "properties": {
+        "id": 9,
+        "title": "Писательский родник",
+        "address": "Долина реки Самаринки",
+        "description": "Природный источник, связанный с историей поселка.",
+        "image": "https://lh3.googleusercontent.com/d/0J1k2L3m4N5o"
+      }
+    }
+  ]
+}
