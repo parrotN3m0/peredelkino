@@ -338,6 +338,20 @@
 
         const SHOW_EMPTY_GEO_POINTS = true;
 
+        // ---------- FALLBACKS (чтобы работало без локального сервера) ----------
+        const fallbackGeoList = [
+            { geo_id: 46, title: "Первая дача", address: "Первая дача", description: "Историческое дачное строение", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33347,55.65799] } }] } },
+            { geo_id: 107, title: "Исторический корпус", address: "ул. Погодина, 4, корп. 2", description: "Дом творчества писателей", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33389,55.65678] } }] } },
+            { geo_id: 47, title: "Кабинет редкостей", address: "Кабинет редкостей", description: "Экспозиционное пространство", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33425,55.65729] } }] } },
+            { geo_id: 29, title: "Дом писателей", address: "ул. Погодина, 4к2", description: "Комплекс Дома творчества", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33390,55.65696] } }] } },
+            { geo_id: 16, title: "Резиденция Переделкино", address: "ул. Погодина, 4", description: "Литературная гостиница", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33179,55.65645] } }] } }
+        ];
+
+        const fallbackEvents = [
+            { id: 1, geo_id: 46,  date: "01.12", title: "Первая дача. Выставка «Ход коня»", description: "«Первая дача» — музейный дом.", type: "ВЫСТАВКА", times: ["11:30","13:30","15:30","17:30"], duration_min: 90, tags: ["искусство","история","книги"], image: "", detail_link: "" },
+            { id: 2, geo_id: 107, date: "01.12", title: "Прогулка по старому Переделкину", description: "Экскурсии по городку писателей.", type: "ЭКСКУРСИЯ", times: ["13:00","15:00"], duration_min: 105, tags: ["прогулки","история"], image: "", detail_link: "" }
+        ];
+
         // ---------- ЗАГРУЗКА ----------
         async function loadData() {
             try {
@@ -345,14 +359,16 @@
                 const list = await r.json();
                 ingestGeoList(list);
             } catch (e) {
-                console.log("geo.json недоступен", e);
+                console.log("geo.json недоступен, fallback", e);
+                ingestGeoList(fallbackGeoList);
             }
             let rawEvents = [];
             try {
                 const r = await fetch('events.json');
                 rawEvents = await r.json();
             } catch (e) {
-                console.log("events.json недоступен", e);
+                console.log("events.json недоступен, fallback", e);
+                rawEvents = fallbackEvents;
             }
             allEvents = rawEvents.map(normalizeEvent).filter(ev => !!geoById[ev.geo_id]);
 
@@ -389,6 +405,138 @@
                 duration_min: Number(e.duration_min) > 0 ? Number(e.duration_min) : (parseDuration(e.duration) || 60)
             };
         }
+
+        // ---------- ПИКЕР ДАТ (ВОССТАНОВЛЕНО) ----------
+        function openDatePicker() {
+            pickerDateStart = selectedDateStart;
+            pickerDateEnd   = selectedDateEnd;
+            renderDateChips();
+            document.getElementById('date-picker-modal').classList.add('active');
+        }
+
+        function renderDateChips() {
+            const dates = getAvailableDates();
+            const c = document.getElementById('date-chips');
+            c.innerHTML = '';
+            const s = pickerDateStart ? dateToNum(pickerDateStart) : null;
+            const e = pickerDateEnd   ? dateToNum(pickerDateEnd)   : null;
+            if (dates.length === 0) {
+                c.innerHTML = '<div style="color:#888;font-size:0.9rem;">В данных пока нет дат — добавьте поле date в мероприятия</div>';
+                document.getElementById('date-preview').textContent = 'Нет доступных дат';
+                return;
+            }
+            dates.forEach(d => {
+                const btn = document.createElement('button');
+                btn.className = 'date-chip';
+                btn.textContent = d;
+                const n = dateToNum(d);
+                const isEnd = (d === pickerDateStart) || (d === pickerDateEnd);
+                const inRange = s !== null && e !== null && n > s && n < e;
+                if (isEnd) btn.classList.add('selected');
+                else if (inRange) btn.classList.add('in-range');
+                btn.onclick = () => toggleDateChip(d);
+                c.appendChild(btn);
+            });
+            updateDatePreview();
+        }
+
+        function toggleDateChip(d) {
+            if (!pickerDateStart) { pickerDateStart = d; pickerDateEnd = ''; }
+            else if (!pickerDateEnd) {
+                if (dateToNum(d) < dateToNum(pickerDateStart)) { pickerDateEnd = pickerDateStart; pickerDateStart = d; }
+                else pickerDateEnd = d;
+            } else if (pickerDateStart === pickerDateEnd) {
+                if (d === pickerDateStart) { pickerDateStart = ''; pickerDateEnd = ''; }
+                else if (dateToNum(d) < dateToNum(pickerDateStart)) { pickerDateEnd = pickerDateStart; pickerDateStart = d; }
+                else pickerDateEnd = d;
+            } else {
+                pickerDateStart = d; pickerDateEnd = '';
+            }
+            renderDateChips();
+        }
+
+        function updateDatePreview() {
+            const el = document.getElementById('date-preview');
+            if (!pickerDateStart) el.textContent = 'Все даты';
+            else if (!pickerDateEnd || pickerDateStart === pickerDateEnd) el.textContent = pickerDateStart;
+            else el.textContent = `${pickerDateStart} — ${pickerDateEnd}`;
+        }
+
+        function applyDatePicker() {
+            selectedDateStart = pickerDateStart || '';
+            selectedDateEnd   = pickerDateEnd || pickerDateStart || '';
+            updateHeaderLabels(); updateTitle(); renderFilteredViews();
+            closePicker('date-picker-modal');
+        }
+
+        function resetDatePicker() {
+            pickerDateStart = ''; pickerDateEnd = '';
+            selectedDateStart = ''; selectedDateEnd = '';
+            updateHeaderLabels(); updateTitle(); renderFilteredViews();
+            closePicker('date-picker-modal');
+        }
+
+        // ---------- ПИКЕР ВРЕМЕНИ (ВОССТАНОВЛЕНО) ----------
+        function openTimePicker() {
+            document.getElementById('time-from').value = startTimeFilter;
+            document.getElementById('time-to').value = endTimeFilter;
+            renderTimePresets();
+            document.getElementById('time-picker-modal').classList.add('active');
+        }
+
+        function renderTimePresets() {
+            const presets = [
+                { label:'ВЕСЬ ДЕНЬ',   start:'00:00', end:'23:59' },
+                { label:'УТРО 6–12',   start:'06:00', end:'12:00' },
+                { label:'ДЕНЬ 12–18',  start:'12:00', end:'18:00' },
+                { label:'ВЕЧЕР 18–23', start:'18:00', end:'23:59' }
+            ];
+            const c = document.getElementById('time-presets');
+            c.innerHTML = '';
+            const curFrom = document.getElementById('time-from').value;
+            const curTo   = document.getElementById('time-to').value;
+            presets.forEach(p => {
+                const b = document.createElement('button');
+                b.className = 'preset-chip';
+                b.textContent = p.label;
+                if (p.start === curFrom && p.end === curTo) b.classList.add('active');
+                b.onclick = () => {
+                    document.getElementById('time-from').value = p.start;
+                    document.getElementById('time-to').value = p.end;
+                    document.querySelectorAll('.preset-chip').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                };
+                c.appendChild(b);
+            });
+        }
+
+        function syncTimePresets() {
+            const f = document.getElementById('time-from').value;
+            const t = document.getElementById('time-to').value;
+            document.querySelectorAll('.preset-chip').forEach(x => x.classList.remove('active'));
+            const map = [['00:00','23:59'], ['06:00','12:00'], ['12:00','18:00'], ['18:00','23:59']];
+            const i = map.findIndex(p => p[0] === f && p[1] === t);
+            if (i >= 0) document.querySelectorAll('.preset-chip')[i]?.classList.add('active');
+        }
+
+        function applyTimePicker() {
+            let f = document.getElementById('time-from').value || '00:00';
+            let t = document.getElementById('time-to').value || '23:59';
+            if (f > t) [f, t] = [t, f];
+            startTimeFilter = f; endTimeFilter = t;
+            updateHeaderLabels(); renderFilteredViews();
+            closePicker('time-picker-modal');
+        }
+
+        function resetTimePicker() {
+            document.getElementById('time-from').value = '00:00';
+            document.getElementById('time-to').value   = '23:59';
+            startTimeFilter = '00:00'; endTimeFilter = '23:59';
+            updateHeaderLabels(); renderFilteredViews();
+            closePicker('time-picker-modal');
+        }
+
+        function closePicker(id) { document.getElementById(id).classList.remove('active'); }
 
         // ---------- ДЛИТЕЛЬНОСТЬ И КОНФЛИКТЫ ----------
         let acceptedConflicts = new Set();
@@ -802,7 +950,6 @@
                     }
                     const inConflict = gi !== undefined && !conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
                     
-                    // Мини-карточка на главном экране (с крестиком)
                     container.insertAdjacentHTML('beforeend', `
                         <div class="event-card-list ${inConflict ? 'conflict-card' : ''}" style="margin-bottom:10px;padding:10px;display:flex;justify-content:space-between;">
                             <div class="event-info-list" style="padding-right:10px;">
@@ -995,7 +1142,6 @@
             if (routeCoords.length > 0) finalMap.fitBounds(markersGroup.getBounds().pad(0.2));
         }
 
-        // НОВЫЙ ФОРМАТ СПИСКА (как на скрине)
         function buildFinalList() {
             const container = document.getElementById('final-timeline-container');
             container.innerHTML = '';
@@ -1020,24 +1166,17 @@
                 const accepted = inConflict && conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
                 const warn = inConflict && !accepted;
 
-                // Плашка конфликта
                 if (inConflict && !shown.has(gi)) {
                     shown.add(gi);
                     container.insertAdjacentHTML('beforeend', conflictBannerHTML(conflictGroups[gi], gi));
                 }
 
-                // Вычисляем время окончания
                 const iv = eventInterval(event);
                 const timeStart = event.selectedTime || '--:--';
                 const timeEnd = iv ? `- ${fromMin(iv.end)}` : '';
-                
-                // Локация
                 const locName = geoById[event.geo_id] ? geoById[event.geo_id].title : '';
-
-                // Картинка
                 const img = event.image ? `<img src="${event.image}" class="timeline-img" onerror="this.style.display='none'">` : '<div class="timeline-img" style="background:#eee;"></div>';
 
-                // Вёрстка карточки
                 container.insertAdjacentHTML('beforeend', `
                     <div class="timeline-item ${warn ? 'conflict-card' : ''}">
                         <div class="timeline-time-block">
@@ -1054,7 +1193,6 @@
                     </div>
                 `);
 
-                // Время пешком до следующего
                 const next = myRoute[index + 1];
                 const nextGi = next ? keyToGroup.get(evKey(next)) : undefined;
                 const sameGroup = inConflict && nextGi === gi;
@@ -1062,13 +1200,11 @@
                 if (next && !sameGroup && (next.date || 'БЕЗ ДАТЫ') === dKey) {
                     const w = walkMinutes(event, next);
                     if (w) {
-                        // Выводим только время пешком, без предупреждений об опоздании (по дизайну скрина)
                         container.insertAdjacentHTML('beforeend', `<div class="walk-divider">${w} мин</div>`);
                     }
                 }
             });
 
-            // Кнопка "РЕДАКТИРОВАТЬ"
             container.insertAdjacentHTML('beforeend', `
                 <div class="edit-route-wrapper">
                     <button class="edit-route-btn" onclick="closeFinalRoute()">РЕДАКТИРОВАТЬ</button>
