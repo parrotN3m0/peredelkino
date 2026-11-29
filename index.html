@@ -6,13 +6,35 @@
     <title>Переделкино - Старт</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Логотип по центру стартового экрана */
+        #screen1 {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        #screen1.active {
+            display: flex;
+        }
+        #screen1 .screen-logo {
+            display: block;
+            margin: 0 auto 24px auto;
+            width: 80%;
+            max-width: 420px;
+            max-height: 30vh;
+            height: auto;
+            object-fit: contain;
+        }
+    </style>
 </head>
 <body>
 
-<div id="screen1" class="screen active" onclick="goToNextScreen('screen2')">
-    <img src="logo1.png" alt="ПЕРЕДЕЛКИНО" class="screen-logo">
-    <p>ДОБРО ПОЖАЛОВАТЬ!</p>
-</div>
+    <div id="screen1" class="screen active" onclick="goToNextScreen('screen2')">
+        <img src="logo1.png" alt="ПЕРЕДЕЛКИНО" class="screen-logo">
+        <p>ДОБРО ПОЖАЛОВАТЬ!</p>
+    </div>
 
     <div id="screen2" class="screen">
         <h2>ВЫБЕРИТЕ ДАТЫ</h2>
@@ -51,7 +73,7 @@
                 finalDateString = window.selectedDates.map(d => {
                     return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
                 }).join(" - ");
-                
+
                 if (window.selectedDates.length === 1) {
                      finalDateString = window.selectedDates[0].toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
                 }
@@ -63,7 +85,7 @@
             goToNextScreen('screen3');
             setTimeout(() => {
                 window.location.href = 'events.html?dates=' + encodeURIComponent(dateString);
-            }, 1500); // Немного уменьшил задержку для удобства
+            }, 1500);
         }
     </script>
 </body>
