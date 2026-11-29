@@ -10,7 +10,7 @@
     "tags": ["искусство", "история", "книги", "один", "увидеть главное"],
     "price": 500,
     "duration": "1,5 часа",
-    "image": "https://lh3.googleusercontent.com/d/1A2b3C4d5E6f",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/tours/pervaya-dacha-vystavka-hod-konya"
   },
   {
@@ -24,7 +24,7 @@
     "tags": ["прогулки", "история", "книги", "с друзьями", "погулять"],
     "price": 800,
     "duration": "1 час",
-    "image": "https://lh3.googleusercontent.com/d/2B3c4D5e6F7g",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/tours/progulka-po-biblioteke"
   },
   {
@@ -38,7 +38,7 @@
     "tags": ["искусство", "книги", "с детьми", "узнать новое"],
     "price": 1200,
     "duration": "1,5 часа",
-    "image": "https://lh3.googleusercontent.com/d/3C4d5E6f7G8h",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/events/kabinet-redkostej-drugoj-mir-ili-alium-mundus"
   },
   {
@@ -52,7 +52,7 @@
     "tags": ["книги", "история", "узнать новое", "с друзьями"],
     "price": 300,
     "duration": "3 часа",
-    "image": "https://lh3.googleusercontent.com/d/4D5e6F7g8H9i",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/events/literaturnye-vyhodnye-desyat-iz-desyati"
   },
   {
@@ -66,7 +66,7 @@
     "tags": ["прогулки", "Чуковский", "история", "погулять", "с семьей"],
     "price": 700,
     "duration": "1 час 45 минут",
-    "image": "https://lh3.googleusercontent.com/d/5E6f7G8h9I0j",
+    "image": "https://lh3.googleusercontent.com/d/11C5pZx0WEnN9littdB4-9DX4F0o_ZOOu",
     "detail_link": "https://pro-peredelkino.org/tours/zimnee-peredelkino"
   },
   {
@@ -80,7 +80,7 @@
     "tags": ["музыка", "Окуджава", "искусство", "отдохнуть", "на свидание"],
     "price": 1000,
     "duration": "2 часа",
-    "image": "https://lh3.googleusercontent.com/d/6F7g8H9i0J1k",
+    "image": "",
     "detail_link": "http://www.okudshava.ru/"
   },
   {
@@ -94,7 +94,7 @@
     "tags": ["Пастернак", "история", "книги", "один", "увидеть главное"],
     "price": 600,
     "duration": "1 час",
-    "image": "https://lh3.googleusercontent.com/d/7G8h9I0j1K2l",
+    "image": "https://lh3.googleusercontent.com/d/1FQsnPzg-adysd3Jlo-HjaikOoIwBa_DB",
     "detail_link": "https://goslitmuz.ru/museums/dom-muzey-b-l-pasternaka/"
   },
   {
@@ -108,7 +108,7 @@
     "tags": ["мастер-классы", "искусство", "книги", "узнать новое"],
     "price": 1500,
     "duration": "2 часа",
-    "image": "https://lh3.googleusercontent.com/d/8H9i0J1k2L3m",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/events/masterskaya-ekslibrisa"
   },
   {
@@ -122,7 +122,7 @@
     "tags": ["книги", "история", "узнать новое", "с друзьями"],
     "price": 0,
     "duration": "1,5 часа",
-    "image": "https://lh3.googleusercontent.com/d/9I0j1K2l3M4n",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/events/vstrecha-s-hvan-sogyonom"
   },
   {
@@ -136,7 +136,7 @@
     "tags": ["музыка", "искусство", "с друзьями", "отдохнуть"],
     "price": 500,
     "duration": "3 часа",
-    "image": "https://lh3.googleusercontent.com/d/0J1k2L3m4N5o",
+    "image": "",
     "detail_link": ""
   },
   {
@@ -150,7 +150,7 @@
     "tags": ["история", "один", "узнать новое"],
     "price": 400,
     "duration": "1 час",
-    "image": "https://lh3.googleusercontent.com/d/1A2b3C4d5E6f",
+    "image": "",
     "detail_link": ""
   },
   {
@@ -164,7 +164,7 @@
     "tags": ["книги", "узнать новое", "отдохнуть", "с друзьями"],
     "price": 0,
     "duration": "1,5 часа",
-    "image": "https://lh3.googleusercontent.com/d/2B3c4D5e6F7g",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/events/knizhnyj-klub"
   },
   {
@@ -178,7 +178,7 @@
     "tags": ["книги", "искусство", "узнать новое", "один"],
     "price": 0,
     "duration": "2 часа",
-    "image": "https://lh3.googleusercontent.com/d/3C4d5E6f7G8h",
+    "image": "",
     "detail_link": "https://pro-peredelkino.org/events/klub-chteniya-poezii"
   },
   {
@@ -192,7 +192,7 @@
     "tags": ["прогулки", "погулять", "отдохнуть", "с семьей", "с детьми"],
     "price": 0,
     "duration": "1 час",
-    "image": "https://lh3.googleusercontent.com/d/4D5e6F7g8H9i",
+    "image": "",
     "detail_link": ""
   },
   {
@@ -206,7 +206,7 @@
     "tags": ["мастер-классы", "искусство", "с детьми", "узнать новое"],
     "price": 1000,
     "duration": "2 часа",
-    "image": "https://lh3.googleusercontent.com/d/5E6f7G8h9I0j",
+    "image": "https://lh3.googleusercontent.com/d/1MTSUTX3jXVnf8-TVy7CWdgOzQR-5yLxm",
     "detail_link": ""
   }
 ]

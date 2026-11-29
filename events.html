@@ -9,7 +9,7 @@
 </head>
 <body>
 
-    <div id="error-banner" style="display:none; background:#ffcccc; color:#cc0000; padding:15px; text-align:center; font-weight:bold; font-family:sans-serif; font-size:14px;"></div>
+    <div id="error-banner" style="display:none; background:#ffcccc; color:#cc0000; padding:15px; text-align:center; font-weight:bold; font-family:sans-serif; font-size:14px; z-index:10000; position:relative;"></div>
 
     <div class="app-container">
         <div class="app-header">
@@ -89,13 +89,10 @@
         </button>
     </div>
 
-    <!-- ПИКЕР ДАТ -->
+    <!-- Модалки -->
     <div class="modal-overlay picker-overlay" id="date-picker-modal">
         <div class="modal-content picker-content">
-            <div class="modal-header">
-                <span class="modal-header-title">ДАТЫ</span>
-                <button class="modal-close" onclick="closePicker('date-picker-modal')">×</button>
-            </div>
+            <div class="modal-header"><span class="modal-header-title">ДАТЫ</span><button class="modal-close" onclick="closePicker('date-picker-modal')">×</button></div>
             <div class="picker-body">
                 <div class="picker-hint">Нажмите на дату, затем на вторую — получится диапазон</div>
                 <div class="date-chips" id="date-chips"></div>
@@ -108,13 +105,9 @@
         </div>
     </div>
 
-    <!-- ПИКЕР ВРЕМЕНИ -->
     <div class="modal-overlay picker-overlay" id="time-picker-modal">
         <div class="modal-content picker-content">
-            <div class="modal-header">
-                <span class="modal-header-title">ВРЕМЯ</span>
-                <button class="modal-close" onclick="closePicker('time-picker-modal')">×</button>
-            </div>
+            <div class="modal-header"><span class="modal-header-title">ВРЕМЯ</span><button class="modal-close" onclick="closePicker('time-picker-modal')">×</button></div>
             <div class="picker-body">
                 <div class="picker-hint">Быстрый выбор</div>
                 <div class="preset-chips" id="time-presets"></div>
@@ -131,13 +124,9 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ЛОКАЦИИ -->
     <div class="modal-overlay" id="map-modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <span class="modal-header-title" id="modal-location-title">ЛОКАЦИЯ</span>
-                <button class="modal-close" onclick="closeModal()">×</button>
-            </div>
+            <div class="modal-header"><span class="modal-header-title" id="modal-location-title">ЛОКАЦИЯ</span><button class="modal-close" onclick="closeModal()">×</button></div>
             <div class="modal-date-tabs" id="modal-date-tabs"></div>
             <div class="modal-body" id="modal-events-list"></div>
             <div class="modal-footer" id="modal-footer">
@@ -146,13 +135,9 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА КОНФЛИКТА -->
     <div class="modal-overlay picker-overlay" id="conflict-modal">
         <div class="modal-content picker-content" style="max-height:75vh;">
-            <div class="modal-header">
-                <span class="modal-header-title">КОНФЛИКТ ВРЕМЕНИ</span>
-                <button class="modal-close" onclick="cancelConflictAdd()">×</button>
-            </div>
+            <div class="modal-header"><span class="modal-header-title">КОНФЛИКТ ВРЕМЕНИ</span><button class="modal-close" onclick="cancelConflictAdd()">×</button></div>
             <div class="picker-body" id="conflict-body"></div>
             <div class="picker-footer">
                 <button class="picker-btn secondary" onclick="cancelConflictAdd()">ОТМЕНИТЬ</button>
@@ -161,7 +146,6 @@
         </div>
     </div>
 
-    <!-- ФИНАЛЬНЫЙ МАРШРУТ -->
     <div id="final-route-screen">
         <div class="final-header">
             <button class="close-final-btn" onclick="closeFinalRoute()">←</button>
@@ -202,6 +186,9 @@
         let pickerDateStart = '';
         let pickerDateEnd   = '';
 
+        let isManualOrder = false;
+        let draggedIndex = null;
+
         const SHOW_EMPTY_GEO_POINTS = true;
 
         function showError(msg) {
@@ -221,7 +208,7 @@
                 geoLoaded = true;
             } catch (e) {
                 console.error("Ошибка map-data.geojson:", e);
-                showError("ОШИБКА: Не удалось загрузить map-data.geojson. Убедитесь, что файл существует и вы запускаете сайт через локальный сервер (например, Live Server), а не открываете файл напрямую.");
+                showError("ОШИБКА: Не удалось загрузить map-data.geojson. Убедитесь, что файл существует и вы запускаете сайт через локальный сервер.");
             }
 
             let rawEvents = [];
@@ -238,7 +225,7 @@
                 .map(normalizeEvent)
                 .filter(ev => {
                     const ok = !!geoById[String(ev.geo_id)];
-                    if (!ok) console.warn('geo_id=' + ev.geo_id + ' отсутствует в map-data.geojson, событие "' + ev.title + '" скрыто');
+                    if (!ok) console.warn('geo_id=' + ev.geo_id + ' отсутствует, событие "' + ev.title + '" скрыто');
                     return ok;
                 });
 
@@ -249,7 +236,6 @@
             renderFilteredViews();
         }
 
-        // Парсер под ваш новый GeoJSON
         function ingestGeoList(data) {
             geoById = {};
             if (!data.features) return;
@@ -258,25 +244,23 @@
                 if (f.geometry && f.geometry.type === 'Point') {
                     const [lng, lat] = f.geometry.coordinates;
                     const props = f.properties || {};
-                    const id = String(f.id); // ID берем из корня Feature
+                    const id = String(f.id);
 
                     const title = props.iconCaption || props.title || 'Без названия';
                     let desc = props.description || '';
                     let image = '';
 
-                    // Достаем картинку из HTML описания, если она есть
                     const imgMatch = desc.match(/<img[^>]+src="([^">]+)"/);
                     if (imgMatch && imgMatch[1]) {
                         let rawUrl = imgMatch[1];
                         if (rawUrl.includes('drive.google.com')) {
                             const idMatch = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
                             if (idMatch) image = `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
-                        } else if (rawUrl !== 'ССЫЛКА_НА_ФОТО') {
+                        } else if (rawUrl !== 'ССЫЛКА_НА_ФОТО' && rawUrl !== 'Музей Б. Ш. Окуджавы') {
                             image = rawUrl;
                         }
                     }
 
-                    // Очищаем описание от HTML тегов для красивого вывода
                     let cleanDesc = desc.replace(/<[^>]*>/g, '\n').replace(/\n+/g, '\n').trim();
 
                     geoById[id] = {
@@ -349,7 +333,9 @@
             if (!iv) return '';
             return `${fromMin(iv.start)}–${fromMin(iv.end)} · ${getDuration(e)} мин`;
         }
+
         function sortRoute() {
+            if (isManualOrder) return;
             myRoute.sort((a, b) => {
                 const da = a.date || '99.99', db = b.date || '99.99';
                 if (da !== db) return da.localeCompare(db);
@@ -387,15 +373,13 @@
         }
 
         function conflictBannerHTML(group, idx) {
-            if (group.every(e => acceptedConflicts.has(evKey(e)))) {
-                return `<div class="conflict-note">Пересечение принято: ${group.length} события идут параллельно</div>`;
+            const accepted = group.every(e => acceptedConflicts.has(evKey(e)));
+            if (accepted) {
+                return `<div class="conflict-notice accepted">Пересечение принято</div>`;
             }
-            const list = group.map(e => `«${e.title}» (${formatInterval(e)})`).join(' • ');
-            return `<div class="conflict-warning">
-                ${list} — ВРЕМЯ ПЕРЕСЕКАЕТСЯ
-                <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                    <button class="conflict-btn accept" onclick="acceptConflictGroup(${idx})">МЕНЯ ЭТО УСТРАИВАЕТ</button>
-                </div>
+            return `<div class="conflict-notice">
+                ${group.length} СОБЫТИЯ В ОДНО ВРЕМЯ - ВЫБЕРИТЕ ОДНО
+                <button class="accept-btn" onclick="acceptConflictGroup(${idx})">ОСТАВИТЬ ВСЕ</button>
             </div>`;
         }
 
@@ -415,6 +399,38 @@
             const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(ca[0])) * Math.cos(toRad(cb[0])) * Math.sin(dLng / 2) ** 2;
             const dist = 2 * R * Math.asin(Math.sqrt(h));
             return Math.max(2, Math.round(dist / 1000 / 4.5 * 60));
+        }
+
+        // ---------- DRAG & DROP ----------
+        function handleDragStart(e, index) {
+            draggedIndex = index;
+            e.dataTransfer.effectAllowed = 'move';
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDrop(e, targetIndex) {
+            e.stopPropagation();
+            if (draggedIndex === null || draggedIndex === targetIndex) return;
+
+            const item = myRoute.splice(draggedIndex, 1)[0];
+            myRoute.splice(targetIndex, 0, item);
+
+            draggedIndex = null;
+            isManualOrder = true; // Отключаем автосортировку при ручном перетаскивании
+
+            renderRoute();
+            if (document.getElementById('final-route-screen').classList.contains('active')) buildFinalRoute();
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedIndex = null;
         }
 
         // ---------- ДАТЫ ----------
@@ -764,6 +780,7 @@
                 times: [], tags: [], image: geo.image || '', detail_link: '',
                 price: 0, duration_min: 30, isPlace: true
             });
+            isManualOrder = false; // Возвращаем автосортировку при добавлении нового
             renderFilteredViews();
             closeModal();
         }
@@ -834,6 +851,7 @@
         function commitAdd(list) {
             list.forEach(e => myRoute.push(e));
             pendingAdd = [];
+            isManualOrder = false;
             renderRoute(); renderFilteredViews();
             closeConflictModal(); closeModal();
         }
@@ -848,7 +866,7 @@
                         <span>${e.date || 'БЕЗ ДАТЫ'} • ${formatInterval(e)}</span>
                     </div>`).join('')}
                 </div>`).join('') +
-                `<div class="conflict-hint">События пересекаются по времени. Можно добавить и принять пересечение (в маршруте появится пометка «меня это устраивает»), либо отменить и выбрать другое время.</div>`;
+                `<div class="conflict-hint">События пересекаются по времени. Можно добавить и принять пересечение, либо отменить и выбрать другое время.</div>`;
             document.getElementById('conflict-modal').classList.add('active');
         }
         function acceptConflictAdd() { commitAdd(pendingAdd); }
@@ -856,21 +874,27 @@
         function closeConflictModal() { document.getElementById('conflict-modal').classList.remove('active'); }
 
         // ---------- МАРШРУТ ----------
-        function routeItemHTML(event, isConflict) {
+        function routeItemHTML(event, isConflict, index) {
             const detailsLink = event.detail_link
                 ? `<a href="${event.detail_link}" target="_blank" class="more-details-btn" onclick="event.stopPropagation()">ПОДРОБНЕЕ</a>`
                 : '';
             return `
-                <div class="event-card-list ${isConflict ? 'conflict-card' : ''}" style="margin-bottom:10px;padding:10px;display:flex;justify-content:space-between;">
-                    <div class="event-info-list" style="padding-right:10px;">
+                <div class="event-card-list ${isConflict ? 'conflict-card' : ''}" 
+                     draggable="true" 
+                     ondragstart="handleDragStart(event, ${index})"
+                     ondragover="handleDragOver(event)"
+                     ondrop="handleDrop(event, ${index})"
+                     ondragend="handleDragEnd(event)">
+                    <div class="drag-handle">⋮⋮</div>
+                    <div class="event-info-list">
                         <div class="event-type">${event.type || ''}</div>
                         <div class="event-title">${event.title}</div>
                         <div class="event-time">${event.date || 'БЕЗ ДАТЫ'}${event.selectedTime ? ' | ' + formatInterval(event) : ''}</div>
                         <div class="event-price">${event.price > 0 ? event.price + ' ₽' : 'Бесплатно'}</div>
                         ${detailsLink ? `<div style="margin-top:6px;">${detailsLink}</div>` : ''}
                     </div>
-                    <button class="remove-final-btn" style="position:static;width:30px;height:30px;margin:auto 0; background:#333;color:#fff;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;"
-                        onclick="removeFromRoute('${event.id}', '${event.selectedTime || ''}', '${event.date || ''}')">×</button>
+                    <button class="remove-final-btn" style="position:static;width:30px;height:30px;background:#333;color:#fff;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;"
+                        onclick="event.stopPropagation(); removeFromRoute('${event.id}', '${event.selectedTime || ''}', '${event.date || ''}')">×</button>
                 </div>`;
         }
 
@@ -890,7 +914,7 @@
                 }
                 let currentDate = null;
                 const shown = new Set();
-                myRoute.forEach(event => {
+                myRoute.forEach((event, idx) => {
                     const dKey = event.date || 'БЕЗ ДАТЫ';
                     if (dKey !== currentDate) {
                         currentDate = dKey;
@@ -902,9 +926,8 @@
                         shown.add(gi);
                         container.insertAdjacentHTML('beforeend', conflictBannerHTML(conflictGroups[gi], gi));
                     }
-                    const inConflict = gi !== undefined &&
-                        !conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
-                    container.insertAdjacentHTML('beforeend', routeItemHTML(event, inConflict));
+                    const inConflict = gi !== undefined && !conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
+                    container.insertAdjacentHTML('beforeend', routeItemHTML(event, inConflict, idx));
                 });
             });
         }
@@ -912,6 +935,7 @@
         function removeFromRoute(id, time, date) {
             myRoute = myRoute.filter(e => !(String(e.id) === String(id) && (e.selectedTime || '') === time && (e.date || '') === date));
             acceptedConflicts.delete(`${id}|${time || ''}|${date || ''}`);
+            isManualOrder = false;
             renderRoute(); renderFilteredViews();
             if (document.getElementById('final-route-screen').classList.contains('active')) buildFinalRoute();
         }
@@ -1035,7 +1059,6 @@
             btn.classList.add('active');
             document.getElementById('tab-' + tabId).classList.add('active');
 
-            // Скрываем полоску фильтров на вкладке "По интересам"
             const tagsContainer = document.getElementById('global-tags-container');
             if (tabId === 'interests') {
                 tagsContainer.style.display = 'none';
