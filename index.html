@@ -174,26 +174,26 @@
     <script>
         let fpInstance = null;
 
-        // Инициализируем flatpickr, но НЕ открываем его сразу —
-        // он откроется только после клика по приветственному экрану.
-        fpInstance = flatpickr("#date-picker", {
-            locale: "ru",
-            mode: "range",
-            dateFormat: "d.m.Y",
-            minDate: "today",
-            onChange: function(selectedDates) {
-                window.selectedDates = selectedDates;
-            }
-        });
-
-        // Клик по приветственному экрану → показать экран с датами + открыть календарь
+        // Клик по приветственному экрану:
+        // 1) показываем экран дат,
+        // 2) ТОЛЬКО ТЕПЕРЬ инициализируем flatpickr (на видимом input),
+        // 3) НЕ открываем календарь принудительно — он раскроется по тапу на поле.
         function goToDateScreen() {
             document.getElementById('screen1').classList.remove('active');
             document.getElementById('screen2').classList.add('active');
-            // Небольшая задержка, чтобы экран успел отрисоваться
-            setTimeout(() => {
-                if (fpInstance) fpInstance.open();
-            }, 150);
+
+            if (!fpInstance) {
+                fpInstance = flatpickr("#date-picker", {
+                    locale: "ru",
+                    mode: "range",
+                    dateFormat: "d.m.Y",
+                    minDate: "today",
+                    disableMobile: true, // всегда ваш кастомный календарь, без нативного пикера
+                    onChange: function(selectedDates) {
+                        window.selectedDates = selectedDates;
+                    }
+                });
+            }
         }
 
         // ПРОДОЛЖИТЬ
