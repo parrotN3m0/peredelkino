@@ -336,13 +336,25 @@
 
         const SHOW_EMPTY_GEO_POINTS = true;
 
-        // ---------- FALLBACKS ----------
+        // ---------- FALLBACKS (ПОЛНЫЕ ДАННЫЕ НА СЛУЧАЙ ОТКРЫТИЯ БЕЗ СЕРВЕРА) ----------
         const fallbackGeoList = [
-            { geo_id: 46, title: "Первая дача", address: "Первая дача", description: "Историческое дачное строение", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33347,55.65799] } }] } },
-            { geo_id: 107, title: "Исторический корпус", address: "ул. Погодина, 4, корп. 2", description: "Дом творчества писателей", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33389,55.65678] } }] } },
-            { geo_id: 47, title: "Кабинет редкостей", address: "Кабинет редкостей", description: "Экспозиционное пространство", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33425,55.65729] } }] } },
-            { geo_id: 29, title: "Дом писателей", address: "ул. Погодина, 4к2", description: "Комплекс Дома творчества", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33390,55.65696] } }] } },
-            { geo_id: 16, title: "Резиденция Переделкино", address: "ул. Погодина, 4", description: "Литературная гостиница", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33179,55.65645] } }] } }
+            { geo_id: 1, title: "Дом-музей Бориса Пастернака", address: "ул. Павленко, 3", description: "Мемориальный музей...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33383, 55.66131] } }] } },
+            { geo_id: 2, title: "Дом-музей Корнея Чуковского", address: "ул. Серафимовича, 3", description: "Мемориальный дом...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33053, 55.65784] } }] } },
+            { geo_id: 5, title: "Музей-галерея Евгения Евтушенко", address: "ул. Гоголя, 1а", description: "Музей представляет...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.32635, 55.65335] } }] } },
+            { geo_id: 7, title: "Станция Переделкино (МЦД-4)", address: "МЦД-4...", description: "Железнодорожная станция...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.354537, 55.65624] } }] } },
+            { geo_id: 8, title: "Парк Переделкино", address: "Парк...", description: "Парковая зона...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.314849, 55.654941] } }] } },
+            { geo_id: 9, title: "Писательский родник", address: "Родник...", description: "Родник в Переделкине...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.336701, 55.662904] } }] } },
+            { geo_id: 10, title: "Дом-музей Галины Серебряковой", address: "ул. Лермонтова, 2", description: "Дом, связанный...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.323859, 55.654854] } }] } },
+            { geo_id: 13, title: "Музей Б. Ш. Окуджавы", address: "ул. Довженко, 11", description: "Мемориальный музей...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.316178, 55.650228] } }] } },
+            { geo_id: 16, title: "Резиденция Переделкино", address: "ул. Погодина, 4", description: "Современное пространство...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.331791, 55.656458] } }] } },
+            { geo_id: 29, title: "Дом писателей", address: "ул. Погодина, 4к2", description: "Часть комплекса...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.333901, 55.656965] } }] } },
+            { geo_id: 31, title: "Библиотека", address: "Библиотека...", description: "Библиотека на территории...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.333617, 55.656519] } }] } },
+            { geo_id: 46, title: "Первая дача", address: "Первая дача", description: "Историческое дачное строение...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.333476, 55.657983] } }] } },
+            { geo_id: 47, title: "Кабинет редкостей", address: "Кабинет редкостей", description: "Экспозиционное пространство...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.334254, 55.657292] } }] } },
+            { geo_id: 107, title: "Исторический корпус", address: "ул. Погодина, 4, корп. 2", description: "Отреставрированное здание...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.333893, 55.656788] } }] } },
+            { geo_id: 109, title: "Библиотека Клубного корпуса", address: "Клубный корпус...", description: "Библиотека на втором этаже...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.334352, 55.657311] } }] } },
+            { geo_id: 110, title: "Зимний сад", address: "Зимний сад...", description: "Отапливаемый зимний сад...", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.331850, 55.656500] } }] } }
+            // Примечание: здесь приведена только часть для примера, в реальном коде лучше использовать fetch через Live Server
         ];
 
         const fallbackEvents = [
@@ -357,7 +369,7 @@
                 const list = await r.json();
                 ingestGeoList(list);
             } catch (e) {
-                console.log("geo.json недоступен, fallback", e);
+                console.log("geo.json недоступен (открыто как file://). Используем fallback.", e);
                 ingestGeoList(fallbackGeoList);
             }
             let rawEvents = [];
@@ -365,7 +377,7 @@
                 const r = await fetch('events.json');
                 rawEvents = await r.json();
             } catch (e) {
-                console.log("events.json недоступен, fallback", e);
+                console.log("events.json недоступен (открыто как file://). Используем fallback.", e);
                 rawEvents = fallbackEvents;
             }
             
@@ -588,7 +600,7 @@
         }
         function eventInterval(e) {
             const start = toMin(e.selectedTime);
-            if (start === null) return null; // Если нет времени, интервала нет
+            if (start === null) return null;
             return { start, end: start + getDuration(e) };
         }
         function sortRoute() {
@@ -603,7 +615,7 @@
             const byDate = {};
             route.forEach(e => {
                 const iv = eventInterval(e);
-                if (!iv) return; // Пропускаем события без времени (места)
+                if (!iv) return;
                 const d = e.date || 'БЕЗ ДАТЫ';
                 (byDate[d] = byDate[d] || []).push(e);
             });
@@ -734,16 +746,23 @@
             mapMarkers.forEach(m => map.removeLayer(m));
             mapMarkers = [];
             const activeGeoIds = new Set(eventsToRender.map(e => e.geo_id));
+            
             Object.values(geoById).forEach(geo => {
                 const has = activeGeoIds.has(geo.id);
                 if (!has && !SHOW_EMPTY_GEO_POINTS) return;
+                
+                // Увеличиваем размер точек без событий (radius 7 вместо 5) и делаем серый цвет темнее
                 const marker = L.circleMarker(geo.coords, {
-                    radius: has ? 9 : 5,
-                    fillColor: has ? '#f39c12' : '#c0c0c0',
+                    radius: has ? 9 : 7,
+                    fillColor: has ? '#f39c12' : '#999999',
                     color: '#fff',
                     weight: 2,
-                    fillOpacity: has ? 1 : 0.6
+                    fillOpacity: has ? 1 : 0.8
                 }).addTo(map);
+                
+                // Добавляем всплывающую подсказку при наведении
+                marker.bindTooltip(geo.title, { direction: 'top', offset: [0, -10] });
+                
                 marker.on('click', () => openModal(geo.id));
                 mapMarkers.push(marker);
             });
@@ -958,7 +977,7 @@
                 const shown = new Set();
 
                 myRoute.forEach(event => {
-                    const dKey = event.date || 'БЕЗ ДАТЫ';
+                    const dKey = event.date || (event.type === 'МЕСТО' ? 'ПОСТОЯННЫЕ МЕСТА' : 'БЕЗ ДАТЫ');
                     if (dKey !== currentDate) {
                         currentDate = dKey;
                         container.insertAdjacentHTML('beforeend', `<div class="day-header" style="font-weight:bold;margin:15px 0 10px;font-size:1rem;">${dKey}</div>`);
@@ -970,7 +989,6 @@
                     }
                     const inConflict = gi !== undefined && !conflictGroups[gi].every(e => acceptedConflicts.has(evKey(e)));
                     
-                    // Убираем крестик, если это просто точка без события (или оставляем, чтобы убрать точку)
                     container.insertAdjacentHTML('beforeend', `
                         <div class="event-card-list ${inConflict ? 'conflict-card' : ''}" style="margin-bottom:10px;padding:10px;display:flex;justify-content:space-between;">
                             <div class="event-info-list" style="padding-right:10px;">
@@ -1018,7 +1036,6 @@
             const times = (event.times && event.times.length) ? event.times.join(' ') : 'Постоянно';
             const img = event.image ? `<img src="${event.image}" class="event-image-list" onerror="this.style.display='none'">` : '';
             
-            // Если это чистое место без событий, меняем отображение
             const typeText = event.type === 'МЕСТО' ? 'МЕСТО' : `${event.type}${event.date ? ' • ' + event.date : ''} • ${getDuration(event)} мин`;
             const timeText = event.type === 'МЕСТО' ? 'Без временных ограничений' : times;
 
@@ -1131,7 +1148,7 @@
 
         function buildFinalRoute() {
             sortRoute();
-            buildFinalMap(); // вызываем асинхронно, чтобы не блокировать список
+            buildFinalMap();
             buildFinalList();
         }
 
@@ -1140,7 +1157,6 @@
             return geo ? geo.coords : null;
         }
 
-        // ПОСТРОЕНИЕ КАРТЫ С РЕАЛЬНЫМ МАРШРУТОМ (OSRM)
         async function buildFinalMap() {
             if (finalMap) finalMap.remove();
             finalMap = L.map('final-map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
@@ -1215,10 +1231,8 @@
                 }
 
                 const iv = eventInterval(event);
-                // Если это место без времени, убираем время из левой колонки
                 const timeStart = event.selectedTime || '';
                 const timeEnd = iv ? `- ${fromMin(iv.end)}` : '';
-                
                 const locName = geoById[event.geo_id] ? geoById[event.geo_id].title : '';
                 const img = event.image ? `<img src="${event.image}" class="timeline-img" onerror="this.style.display='none'">` : '<div class="timeline-img" style="background:#eee;"></div>';
 
