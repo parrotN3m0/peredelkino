@@ -1,24 +1,22 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+   <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Переделкино</title>
-    
+
+    <title></title>
+    <link rel="icon" type="image/png" href="logo1.png">
+    <link rel="apple-touch-icon" href="logo1.png">
+
     <!-- Шрифт -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
-
     <!-- Стили календаря Flatpickr -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Oswald', sans-serif;
@@ -30,63 +28,42 @@
 
         .screen {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
             display: none;
             flex-direction: column;
             align-items: center;
             background-color: #fff;
             transition: opacity 0.3s ease;
         }
-
-        .screen.active {
-            display: flex;
-        }
+        .screen.active { display: flex; }
 
         /* --- ПЕРВЫЙ ЭКРАН --- */
-        #screen1 {
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        #screen1:active {
-            opacity: 0.8;
-        }
-
+        #screen1 { justify-content: center; cursor: pointer; }
+        #screen1:active { opacity: 0.8; }
         #screen1 h1 {
-            font-size: 3rem;
-            font-weight: 500;
-            letter-spacing: 0.5px;
-            margin-bottom: 10px;
+            font-size: 3rem; font-weight: 500;
+            letter-spacing: 0.5px; margin-bottom: 10px;
             text-transform: uppercase;
         }
-
         #screen1 p {
-            font-size: 1.5rem;
-            font-weight: 400;
+            font-size: 1.5rem; font-weight: 400;
             text-transform: uppercase;
         }
 
         /* --- ВТОРОЙ ЭКРАН --- */
         #screen2 {
             justify-content: center;
-            padding-bottom: 15vh; /* Оставляем место для кнопок */
+            padding-bottom: 15vh;
             padding-left: 20px;
             padding-right: 20px;
         }
-
         #screen2 h2 {
-            font-size: 1.8rem;
-            font-weight: 400;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 30px;
-            text-align: center;
+            font-size: 1.8rem; font-weight: 400;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 30px; text-align: center;
         }
 
-        /* Поле ввода для календаря */
         .date-input {
             font-family: 'Oswald', sans-serif;
             font-size: 1.2rem;
@@ -103,10 +80,8 @@
             margin-bottom: 20px;
         }
 
-        /* Кнопка Пропустить (текстовая) */
         .skip-btn {
-            background: none;
-            border: none;
+            background: none; border: none;
             font-family: 'Oswald', sans-serif;
             font-size: 1rem;
             color: #666;
@@ -116,10 +91,8 @@
             text-transform: uppercase;
         }
 
-        /* Основная кнопка внизу */
         .continue-btn {
-            position: absolute;
-            bottom: 20px;
+            position: absolute; bottom: 20px;
             width: 90%;
             padding: 20px 0;
             background-color: #000000;
@@ -133,35 +106,37 @@
             letter-spacing: 1px;
             transition: opacity 0.2s;
         }
+        .continue-btn:active { background-color: #333333; }
 
-        .continue-btn:active {
-            background-color: #333333;
+        /* --- ТРЕТИЙ ЭКРАН (ЗАГРУЗКА) --- */
+        #screen3 { justify-content: center; }
+        .loading-text {
+            font-size: 1.5rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.35; }
+            50%      { opacity: 1; }
         }
 
-        /* Настройка календаря под минималистичный стиль */
-        .flatpickr-calendar {
-            font-family: 'Oswald', sans-serif;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        .flatpickr-day.selected {
-            background: #000 !important;
-            border-color: #000 !important;
-        }
+        /* Календарь */
+        .flatpickr-calendar { font-family: 'Oswald', sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .flatpickr-day.selected { background: #000 !important; border-color: #000 !important; }
         .flatpickr-day.inRange {
             background: #eee !important;
             box-shadow: -5px 0 0 #eee, 5px 0 0 #eee !important;
             color: #000 !important;
         }
-        .flatpickr-day.startRange, .flatpickr-day.endRange {
-            background: #000 !important;
-            border-color: #000 !important;
-        }
+        .flatpickr-day.startRange, .flatpickr-day.endRange { background: #000 !important; border-color: #000 !important; }
     </style>
 </head>
 <body>
 
     <!-- ПЕРВЫЙ ЭКРАН -->
-    <div id="screen1" class="screen active" onclick="goToNextScreen()">
+    <div id="screen1" class="screen active" onclick="goToNextScreen('screen2')">
         <h1>ПЕРЕДЕЛКИНО</h1>
         <p>ДОБРО ПОЖАЛОВАТЬ!</p>
     </div>
@@ -169,68 +144,66 @@
     <!-- ВТОРОЙ ЭКРАН -->
     <div id="screen2" class="screen">
         <h2>ВЫБЕРИТЕ ДАТЫ</h2>
-        
-        <!-- Поле для календаря -->
         <input type="text" id="date-picker" class="date-input" placeholder="Нажмите для выбора">
-        
-        <!-- Кнопка пропуска -->
         <button class="skip-btn" onclick="skipDates()">Пропустить</button>
-        
-        <!-- Кнопка Продолжить -->
         <button class="continue-btn" id="submit-btn" onclick="submitAction()">ПРОДОЛЖИТЬ</button>
     </div>
 
-    <!-- Скрипт переключения экранов -->
-    <script>
-        function goToNextScreen() {
-            document.getElementById('screen1').classList.remove('active');
-            document.getElementById('screen2').classList.add('active');
-        }
-    </script>
+    <!-- ТРЕТИЙ ЭКРАН (ЗАГРУЗКА) -->
+    <div id="screen3" class="screen">
+        <div class="loading-text">ПОИСК СОБЫТИЙ...</div>
+    </div>
 
-    <!-- Библиотека Flatpickr -->
+    <!-- Flatpickr -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <!-- Русский язык для календаря -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
 
     <script>
-        let selectedDates = []; // Переменная для хранения выбранных дат
+        /* Универсальный переключатель экранов */
+        function goToNextScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
 
-        // Инициализация календаря
+        let selectedDates = [];
+
         flatpickr("#date-picker", {
-            locale: "ru",           // Русский язык
-            mode: "range",          // Режим выбора диапазона (позволяет выбрать одну или две даты)
-            dateFormat: "d.m.Y",    // Формат даты (День.Месяц.Год)
-            minDate: "today",       // Запрет выбора прошедших дат (можно убрать)
+            locale: "ru",
+            mode: "range",
+            dateFormat: "d.m.Y",
+            minDate: "today",
             onChange: function(selectedDates, dateStr, instance) {
-                // Сохраняем выбранные даты
                 window.selectedDates = selectedDates;
             }
         });
 
-        // Функция для кнопки "Продолжить"
+        /* Кнопка ПРОДОЛЖИТЬ */
         function submitAction() {
-            if (window.selectedDates && window.selectedDates.length > 0) {
-                // Преобразуем объекты дат в читаемый формат
-                let formattedDates = window.selectedDates.map(d => {
-                    return d.toLocaleDateString('ru-RU'); 
-                }).join(" - ");
-
-                alert("Вы выбрали: " + formattedDates + "\nДалее будет переход на следующий шаг.");
-                // Здесь вы можете добавить переход на 3-й экран или отправку данных
-            } else {
-                alert("Вы не выбрали даты. Нажмите 'Пропустить' или выберите дату.");
+            if (!window.selectedDates || window.selectedDates.length === 0) {
+                alert("Вы не выбрали даты. Нажмите «Пропустить» или выберите дату.");
+                return;
             }
+            // Формат DD.MM — именно его понимает events.html (dateToNum)
+            const formattedDates = window.selectedDates.map(d =>
+                d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
+            ).join(" - ");
+            startLoading(formattedDates);
         }
 
-        // Функция для кнопки "Пропустить"
+        /* Кнопка ПРОПУСТИТЬ */
         function skipDates() {
-            // Сбрасываем календарь, если что-то было выбрано
-            document.querySelector("#date-picker")._flatpickr.clear();
+            const fp = document.querySelector("#date-picker")._flatpickr;
+            if (fp) fp.clear();
             window.selectedDates = [];
-            
-            alert("Вы пропустили выбор дат.\nДалее будет переход на следующий шаг.");
-            // Здесь логика перехода без дат
+            startLoading("01.12 - 03.12");
+        }
+
+        /* Загрузка → переход на events.html */
+        function startLoading(dateString) {
+            goToNextScreen('screen3');
+            setTimeout(() => {
+                window.location.href = 'events.html?dates=' + encodeURIComponent(dateString);
+            }, 1500);
         }
     </script>
 </body>
