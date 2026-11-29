@@ -15,29 +15,20 @@
         <div class="app-header">
             <button class="header-input" id="header-dates" onclick="openDatePicker()">ВСЕ ДАТЫ</button>
             <div class="logo" id="main-title">
-    <img src="logo1.png" alt="ПЕРЕДЕЛКИНО">
-</div>
-
+                <img src="logo1.png" alt="ПЕРЕДЕЛКИНО" style="max-height:38px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto;">
+            </div>
             <button class="header-input" id="header-times" onclick="openTimePicker()">ВЕСЬ ДЕНЬ</button>
         </div>
 
         <div class="tabs">
-    <button class="tab-btn" onclick="switchTab('map', this)">КАРТА</button>
-    <button class="tab-btn active" onclick="switchTab('interests', this)">ПО ИНТЕРЕСАМ</button>
-    <button class="tab-btn" onclick="switchTab('list', this)">СПИСОК</button>
-</div>
+            <button class="tab-btn" onclick="switchTab('map', this)">КАРТА</button>
+            <button class="tab-btn active" onclick="switchTab('interests', this)">ПО ИНТЕРЕСАМ</button>
+            <button class="tab-btn" onclick="switchTab('list', this)">СПИСОК</button>
+        </div>
 
-<div class="global-tags-container" id="global-tags-container" style="display:none;"></div>
+        <div class="global-tags-container" id="global-tags-container" style="display:none;"></div>
 
-<div id="tab-map" class="tab-content">
-    ...
-</div>
-
-<div id="tab-interests" class="tab-content active">
-    ...
-</div>
-        
-        
+        <div id="tab-map" class="tab-content">
             <div class="map-container"><div id="map"></div></div>
             <div class="route-section">
                 <div class="route-title">МОЙ МАРШРУТ</div>
@@ -45,8 +36,7 @@
             </div>
         </div>
 
-
-        <div id="tab-interests" class="tab-content">
+        <div id="tab-interests" class="tab-content active">
             <div style="text-align: center; font-family: var(--font-heading); font-weight:700; margin: 15px 0 10px; font-size: 1.2rem;">СОБЕРИ ПЕРСОНАЛЬНЫЙ МАРШРУТ</div>
             <div class="interests-container" id="interests-container">
                 <div class="interest-group"><div class="group-title">МНЕ ИНТЕРЕСНО...</div><div class="tags-wrapper">
@@ -164,13 +154,13 @@
             <h2>МОЙ МАРШРУТ</h2>
         </div>
         <div class="final-tabs">
-            <button class="final-tab-btn active" onclick="switchFinalTab('map', this)">КАРТА</button>
-            <button class="final-tab-btn" onclick="switchFinalTab('list', this)">СПИСОК</button>
+            <button class="final-tab-btn" onclick="switchFinalTab('map', this)">КАРТА</button>
+            <button class="final-tab-btn active" onclick="switchFinalTab('list', this)">СПИСОК</button>
         </div>
-        <div id="final-tab-map" class="final-content active" style="position: relative;">
+        <div id="final-tab-map" class="final-content" style="position: relative;">
             <div id="final-map"></div>
         </div>
-        <div id="final-tab-list" class="final-content" style="position: relative; background: #fff;">
+        <div id="final-tab-list" class="final-content active" style="position: relative; background: #fff;">
             <div class="route-list-new" id="final-list-container"></div>
         </div>
     </div>
@@ -337,7 +327,6 @@
             return d > 0 ? d : 60;
         }
 
-        // Автоматический расчет динамического времени (для перетащенных событий без времени)
         function calcDynamicRoute() {
             let currentTime = null;
             let currentDate = null;
@@ -484,7 +473,7 @@
 
             myRoute.splice(targetIndex, 0, item);
             draggedIndex = null;
-            isManualOrder = true; 
+            isManualOrder = true;
 
             renderRoute();
             if (document.getElementById('final-route-screen').classList.contains('active')) buildFinalRoute();
@@ -551,11 +540,10 @@
             if (startTimeFilter === '00:00' && endTimeFilter === '23:59') tb.textContent = 'ВЕСЬ ДЕНЬ';
             else tb.textContent = `${startTimeFilter}-${endTimeFilter}`;
         }
-        function updateTitle() {
-    // Заголовок всегда остаётся логотипом, при фильтрации по датам не меняется
-}
+        // Заголовок — статичный логотип, не меняем его при фильтрации
+        function updateTitle() { }
 
-        // ---------- ФИЛЬТРАЦИЯ ----------а
+        // ---------- ФИЛЬТРАЦИЯ ----------
         function getFilteredEvents() {
             return allEvents.filter(e => {
                 if (selectedDateStart || selectedDateEnd) {
@@ -803,7 +791,7 @@
             if (date) eventsHere = eventsHere.filter(e => !e.date || e.date === date);
 
             if (eventsHere.length === 0) {
-                const placeId = "place_" + geoId; 
+                const placeId = "place_" + geoId;
                 const placeInRoute = myRoute.some(r => String(r.id) === placeId);
                 const placeBtn = placeInRoute
                     ? `<button class="add-btn" style="margin-top:20px;" disabled>МЕСТО УЖЕ В МАРШРУТЕ</button>`
@@ -868,7 +856,7 @@
             if (!geo) return;
             const placeId = "place_" + geoId;
             if (myRoute.some(r => String(r.id) === placeId)) { closeModal(); return; }
-            
+
             myRoute.push({
                 id: placeId, geo_id: String(geoId),
                 title: geo.title, description: geo.description || '',
@@ -1167,12 +1155,13 @@
         }
 
         // ---------- ФИНАЛЬНЫЙ МАРШРУТ ----------
-function openFinalRoute() {
-    if (myRoute.length === 0) { alert("Ваш маршрут пуст. Добавьте события!"); return; }
-    document.getElementById('final-route-screen').classList.add('active');
-    switchFinalTab('list', document.querySelectorAll('.final-tab-btn')[1]);
-    buildFinalRoute();
-}
+        function openFinalRoute() {
+            if (myRoute.length === 0) { alert("Ваш маршрут пуст. Добавьте события!"); return; }
+            document.getElementById('final-route-screen').classList.add('active');
+            // Открываем вкладку "СПИСОК" (вторая кнопка среди .final-tab-btn)
+            switchFinalTab('list', document.querySelectorAll('.final-tab-btn')[1]);
+            buildFinalRoute();
+        }
 
         function closeFinalRoute() { document.getElementById('final-route-screen').classList.remove('active'); }
 
@@ -1186,7 +1175,7 @@ function openFinalRoute() {
 
         function buildFinalRoute() {
             if (!isManualOrder) sortRoute();
-            calcDynamicRoute(); 
+            calcDynamicRoute();
             buildFinalMap();
             buildFinalList();
         }
@@ -1259,7 +1248,7 @@ function openFinalRoute() {
         function buildFinalList() {
             const container = document.getElementById('final-list-container');
             container.innerHTML = '';
-            
+
             const conflictGroups = getConflicts(myRoute);
             window.__conflictGroups = conflictGroups;
             const keyToGroup = new Map();
