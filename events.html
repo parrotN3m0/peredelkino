@@ -96,7 +96,7 @@
         .time-range-row label { display: block; font-size: 0.75rem; color: #888; text-transform: uppercase; margin-bottom: 6px; font-weight: bold; }
         .time-range-row input[type="time"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; font-weight: bold; font-family: inherit; background: #fff; box-sizing: border-box; }
         
-        /* --- СТИЛИ ДЛЯ ФИНАЛЬНОГО МАРШРУТА (как на скрине) --- */
+        /* --- СТИЛИ ДЛЯ ФИНАЛЬНОГО МАРШРУТА --- */
         #final-route-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 9999; display: none; flex-direction: column; }
         #final-route-screen.active { display: flex; }
         .final-header { text-align: center; padding: 20px 0; position: relative; border-bottom: 1px solid #eee; }
@@ -338,7 +338,7 @@
 
         const SHOW_EMPTY_GEO_POINTS = true;
 
-        // ---------- FALLBACKS (чтобы работало без локального сервера) ----------
+        // ---------- FALLBACKS ----------
         const fallbackGeoList = [
             { geo_id: 46, title: "Первая дача", address: "Первая дача", description: "Историческое дачное строение", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33347,55.65799] } }] } },
             { geo_id: 107, title: "Исторический корпус", address: "ул. Погодина, 4, корп. 2", description: "Дом творчества писателей", geo_data: { type:"FeatureCollection", features:[{ type:"Feature", geometry:{ type:"Point", coordinates:[37.33389,55.65678] } }] } },
@@ -406,7 +406,7 @@
             };
         }
 
-        // ---------- ПИКЕР ДАТ (ВОССТАНОВЛЕНО) ----------
+        // ---------- ПИКЕР ДАТ ----------
         function openDatePicker() {
             pickerDateStart = selectedDateStart;
             pickerDateEnd   = selectedDateEnd;
@@ -476,7 +476,7 @@
             closePicker('date-picker-modal');
         }
 
-        // ---------- ПИКЕР ВРЕМЕНИ (ВОССТАНОВЛЕНО) ----------
+        // ---------- ПИКЕР ВРЕМЕНИ ----------
         function openTimePicker() {
             document.getElementById('time-from').value = startTimeFilter;
             document.getElementById('time-to').value = endTimeFilter;
@@ -919,7 +919,7 @@
         function cancelConflictAdd() { pendingAdd = []; closeConflictModal(); }
         function closeConflictModal() { document.getElementById('conflict-modal').classList.remove('active'); }
 
-        // ---------- МАРШРУТ (СПИСКИ НА ГЛАВНОМ ЭКРАНЕ) ----------
+        // ---------- МАРШРУТ (ГЛАВНЫЙ ЭКРАН) ----------
         function renderRoute() {
             document.getElementById('route-count-badge').innerText = myRoute.length;
             sortRoute();
@@ -1083,7 +1083,7 @@
             if (tabId === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
         }
 
-        // ---------- ФИНАЛЬНЫЙ МАРШРУТ (ПОЛНЫЙ ЭКРАН) ----------
+        // ---------- ФИНАЛЬНЫЙ МАРШРУТ (КАРТА + СПИСОК) ----------
         function openFinalRoute() {
             if (myRoute.length === 0) { alert("Ваш маршрут пуст. Добавьте события!"); return; }
             document.getElementById('final-route-screen').classList.add('active');
@@ -1105,7 +1105,7 @@
 
         function buildFinalRoute() {
             sortRoute();
-            buildFinalMap();
+            buildFinalMap(); // вызываем асинхронно, чтобы не блокировать список
             buildFinalList();
         }
 
@@ -1114,7 +1114,8 @@
             return geo ? geo.coords : null;
         }
 
-        function buildFinalMap() {
+        // ПОСТРОЕНИЕ КАРТЫ С РЕАЛЬНЫМ МАРШРУТОМ (OSRM)
+        async function buildFinalMap() {
             if (finalMap) finalMap.remove();
             finalMap = L.map('final-map', { zoomControl: false }).setView([55.6578, 37.3305], 14);
             L.control.zoom({ position: 'bottomright' }).addTo(finalMap);
@@ -1129,15 +1130,35 @@
                     routeCoords.push(coords);
                     const numIcon = L.divIcon({
                         className: 'custom-div-icon',
-                        html: `<div style='background-color:#333;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;border:2px solid white;'>${index + 1}</div>`,
+                        // Изменён фон маркера на охровый (#f39c12)
+                        html: `<div style='background-color:#f39c12;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;border:2px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);'>${index + 1}</div>`,
                         iconSize: [24, 24], iconAnchor: [12, 12]
                     });
-                    L.marker(coords, { icon: numIcon }).addTo(markersGroup).bindPopup(`<b>${event.title}</b><br>${event.selectedTime}`);
+                    L.marker(coords, { icon: numIcon }).addTo(markersGroup).bindPopup(`<b>${event.title}</b><br>${event.selectedTime || ''}`);
                 }
             });
 
             if (routeCoords.length > 1) {
-                L.polyline(routeCoords, { color: '#1e98ff', weight: 4, opacity: 0.8, dashArray: '10, 10' }).addTo(finalMap);
+                // Формируем запрос к OSRM (Open Source Routing Machine)
+                const osrmCoords = routeCoords.map(c => `${c[1]},${c[0]}`).join(';'); // lon,lat формат для OSRM
+                const url = `https://router.project-osrm.org/route/v1/foot/${osrmCoords}?geometries=geojson`;
+
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    if (data.code === 'Ok' && data.routes.length > 0) {
+                        // Рисуем линию по реальным дорогам
+                        L.geoJSON(data.routes[0].geometry, {
+                            style: { color: '#f39c12', weight: 4, opacity: 0.9 }
+                        }).addTo(finalMap);
+                    } else {
+                        throw new Error('OSRM вернул пустой маршрут');
+                    }
+                } catch (error) {
+                    console.warn('Ошибка API маршрутизации. Рисуем прямую линию.', error);
+                    // Запасной вариант — прямая пунктирная линия
+                    L.polyline(routeCoords, { color: '#f39c12', weight: 4, opacity: 0.6, dashArray: '10, 10' }).addTo(finalMap);
+                }
             }
             if (routeCoords.length > 0) finalMap.fitBounds(markersGroup.getBounds().pad(0.2));
         }
