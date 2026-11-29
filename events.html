@@ -22,14 +22,22 @@
         </div>
 
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('map', this)">КАРТА</button>
-            <button class="tab-btn" onclick="switchTab('interests', this)">ПО ИНТЕРЕСАМ</button>
-            <button class="tab-btn" onclick="switchTab('list', this)">СПИСОК</button>
-        </div>
+    <button class="tab-btn" onclick="switchTab('map', this)">КАРТА</button>
+    <button class="tab-btn active" onclick="switchTab('interests', this)">ПО ИНТЕРЕСАМ</button>
+    <button class="tab-btn" onclick="switchTab('list', this)">СПИСОК</button>
+</div>
 
-        <div class="global-tags-container" id="global-tags-container"></div>
+<div class="global-tags-container" id="global-tags-container" style="display:none;"></div>
 
-        <div id="tab-map" class="tab-content active">
+<div id="tab-map" class="tab-content">
+    ...
+</div>
+
+<div id="tab-interests" class="tab-content active">
+    ...
+</div>
+        
+        
             <div class="map-container"><div id="map"></div></div>
             <div class="route-section">
                 <div class="route-title">МОЙ МАРШРУТ</div>
@@ -547,7 +555,7 @@
     // Заголовок всегда остаётся логотипом, при фильтрации по датам не меняется
 }
 
-        // ---------- ФИЛЬТРАЦИЯ ----------
+        // ---------- ФИЛЬТРАЦИЯ ----------а
         function getFilteredEvents() {
             return allEvents.filter(e => {
                 if (selectedDateStart || selectedDateEnd) {
@@ -1159,12 +1167,12 @@
         }
 
         // ---------- ФИНАЛЬНЫЙ МАРШРУТ ----------
-        function openFinalRoute() {
-            if (myRoute.length === 0) { alert("Ваш маршрут пуст. Добавьте события!"); return; }
-            document.getElementById('final-route-screen').classList.add('active');
-            switchFinalTab('map', document.querySelector('.final-tab-btn'));
-            buildFinalRoute();
-        }
+function openFinalRoute() {
+    if (myRoute.length === 0) { alert("Ваш маршрут пуст. Добавьте события!"); return; }
+    document.getElementById('final-route-screen').classList.add('active');
+    switchFinalTab('list', document.querySelectorAll('.final-tab-btn')[1]);
+    buildFinalRoute();
+}
 
         function closeFinalRoute() { document.getElementById('final-route-screen').classList.remove('active'); }
 
